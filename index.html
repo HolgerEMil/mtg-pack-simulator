@@ -209,6 +209,20 @@ h1{font-size:23px}
  #fan .backPlate:before{font-size:28px}
 }
 @media(prefers-reduced-motion:reduce){#rotor{transition:none}}
+
+#rotor .foilPack{background:var(--inkPack,#081b25);border-color:var(--edgePack,#ddb977);color:var(--edgePack,#ffe4ad);overflow:hidden}
+#landscape{position:absolute;inset:13% 0 auto;width:100%;height:64%;display:block}
+#foil .seal,#foil .edition,#packLabel{position:relative;flex:none}
+#foil .edition{position:absolute;top:10%;margin:0;font:700 .77em Georgia;letter-spacing:.11em;text-shadow:0 2px 3px #000}
+#packLabel{position:absolute;bottom:7.5%;width:100%;height:19%;line-height:1.04;text-wrap:balance;font-weight:bold}
+#foil .seal:last-child{margin-top:auto}
+#rotor .foilPack:after{opacity:.57}
+.premium #rotor .foilPack:after{opacity:.88;background-image:linear-gradient(112deg,transparent 23%,#eb96fe55 33%,#77f1ff77 43%,#fffff6aa 47%,#98ffba66 52%,#ffa29744 58%,transparent 68%),radial-gradient(ellipse at var(--light,30%) var(--shine,32%),#ffe9b541,transparent 57%)}
+.premium .seal{filter:hue-rotate(135deg) saturate(.7) brightness(1.3)}
+#artSwap{position:absolute;top:10px;right:10px;display:grid;place-items:center;min-height:44px;width:44px;padding:0;border-radius:50%;background:#092027bd;color:#ffe4ad;z-index:3}
+#artSwap svg{width:21px;height:21px}
+#artSwap:hover{background:#173d3f}
+@media(max-width:740px){#foil .edition{font-size:.77em}#packLabel.long{font-size:.74em}}
 </style></head><body><main>
 <header><h1><span aria-hidden="true">✦</span> Commander Pack Studio</h1>
 <nav class="tabs" aria-label="Studio"><button data-tab="packs">Boosters</button><button data-tab="collection">Collection</button><button data-tab="deck">Deck</button></nav></header>
@@ -216,15 +230,7 @@ h1{font-size:23px}
 <div id="studio">
 <section id="setup" class="panel">
 <div class="art"><div id="rig"><button id="wrapper" aria-label="Open a booster" aria-describedby="hint" disabled><span id="rotor" aria-hidden="true"><span id="depth"></span><span id="fan"><span class="backPlate"></span><span class="backPlate"></span><span class="backPlate"></span></span><span id="foil" class="foilPack">
-<span class="seal"></span><span class="edition">COMMANDER</span>
-<svg viewBox="0 0 200 170" aria-hidden="true" fill="none" stroke="#f8d99a">
-<g transform="translate(100 84)">
-<circle r="62"/><circle r="58" stroke-dasharray="1 4"/><circle r="43"/>
-<path transform="rotate(0)" d="M0 -76 L10 -10 0 0 -10 -10Z" fill="#184446"/><path transform="rotate(0)" d="M0 -76 V0 L-10 -10Z" fill="#e2b875"/><path transform="rotate(45)" d="M0 -49 L10 -10 0 0 -10 -10Z" fill="#184446"/><path transform="rotate(45)" d="M0 -49 V0 L-10 -10Z" fill="#e2b875"/><path transform="rotate(90)" d="M0 -76 L10 -10 0 0 -10 -10Z" fill="#184446"/><path transform="rotate(90)" d="M0 -76 V0 L-10 -10Z" fill="#e2b875"/><path transform="rotate(135)" d="M0 -49 L10 -10 0 0 -10 -10Z" fill="#184446"/><path transform="rotate(135)" d="M0 -49 V0 L-10 -10Z" fill="#e2b875"/><path transform="rotate(180)" d="M0 -76 L10 -10 0 0 -10 -10Z" fill="#184446"/><path transform="rotate(180)" d="M0 -76 V0 L-10 -10Z" fill="#e2b875"/><path transform="rotate(225)" d="M0 -49 L10 -10 0 0 -10 -10Z" fill="#184446"/><path transform="rotate(225)" d="M0 -49 V0 L-10 -10Z" fill="#e2b875"/><path transform="rotate(270)" d="M0 -76 L10 -10 0 0 -10 -10Z" fill="#184446"/><path transform="rotate(270)" d="M0 -76 V0 L-10 -10Z" fill="#e2b875"/><path transform="rotate(315)" d="M0 -49 L10 -10 0 0 -10 -10Z" fill="#184446"/><path transform="rotate(315)" d="M0 -49 V0 L-10 -10Z" fill="#e2b875"/>
-<circle r="15" fill="#09242c"/><path d="M0 -12 7 0 0 12 -7 0Z" fill="#ffedbc"/></g>
-<path d="M0 130 25 110 37 128 46 122 90 170H0 M200 124 178 98 144 142 134 133 100 170H200" fill="#133638"/>
-<path d="M0 149 31 130 75 170H0 M200 136 174 124 130 170H200" fill="#061a22"/>
-</svg><span id="packLabel">Commander Legends</span><span class="seal"></span></span><span id="tearStrip"></span><span id="burst"></span></span></button></div><span id="hint"></span></div>
+<span class="seal"></span><svg id="landscape" viewBox="0 0 220 220" preserveAspectRatio="none" aria-hidden="true"></svg><span class="edition" id="edition">BOOSTER</span><span id="packLabel">Commander Legends</span><span class="seal"></span></span><span id="tearStrip"></span><span id="burst"></span></span></button></div><button id="artSwap" aria-label="Change wrapper artwork" title="Change wrapper artwork"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 10a8 8 0 0 0-14-4L3 9m0-5v5h5m-4 5a8 8 0 0 0 14 4l3-3m0 5v-5h-5"/></svg></button><span id="hint"></span></div>
 <div class="form"><div class="eyebrow">BOOSTER SIMULATOR</div><h2>Open a pack</h2>
 <div hidden><select id="set"><optgroup label="Commander & Masters"><option value="CMR">Commander Legends (CMR)</option><option value="CLB">Battle for Baldur’s Gate (CLB)</option><option value="CMM">Commander Masters (CMM)</option><option value="2X2">Double Masters 2022 (2X2)</option><option value="2XM">Double Masters (2XM)</option><option value="UMA">Ultimate Masters (UMA)</option><option value="A25">Masters 25 (A25)</option><option value="IMA">Iconic Masters (IMA)</option><option value="EMA">Eternal Masters (EMA)</option><option value="MM3">Modern Masters 2017 (MM3)</option><option value="MM2">Modern Masters 2015 (MM2)</option><option value="MMA">Modern Masters (MMA)</option></optgroup><optgroup label="Universes Beyond"><option value="LTR">The Lord of the Rings: Tales of Middle-earth (LTR)</option><option value="FIN">Final Fantasy (FIN)</option><option value="SPM">Marvel’s Spider-Man (SPM)</option><option value="TLA">Avatar: The Last Airbender (TLA)</option><option value="ACR">Assassin’s Creed (ACR)</option></optgroup><optgroup label="Modern Horizons & remastered"><option value="MH3">Modern Horizons 3 (MH3)</option><option value="MH2">Modern Horizons 2 (MH2)</option><option value="MH1">Modern Horizons (MH1)</option><option value="INR">Innistrad Remastered (INR)</option><option value="RVR">Ravnica Remastered (RVR)</option><option value="DMR">Dominaria Remastered (DMR)</option><option value="TSR">Time Spiral Remastered (TSR)</option></optgroup><optgroup label="Recent expansions"><option value="ECL">Lorwyn Eclipsed (ECL)</option><option value="TMT">Teenage Mutant Ninja Turtles (TMT)</option><option value="SOS">Secrets of Strixhaven (SOS)</option><option value="EOE">Edge of Eternities (EOE)</option><option value="TDM">Tarkir: Dragonstorm (TDM)</option><option value="DFT">Aetherdrift (DFT)</option><option value="FDN">Foundations (FDN)</option><option value="DSK">Duskmourn: House of Horror (DSK)</option><option value="BLB">Bloomburrow (BLB)</option><option value="OTJ">Outlaws of Thunder Junction (OTJ)</option><option value="MKM">Murders at Karlov Manor (MKM)</option><option value="LCI">The Lost Caverns of Ixalan (LCI)</option><option value="WOE">Wilds of Eldraine (WOE)</option><option value="MOM">March of the Machine (MOM)</option><option value="ONE">Phyrexia: All Will Be One (ONE)</option><option value="BRO">The Brothers’ War (BRO)</option><option value="DMU">Dominaria United (DMU)</option><option value="SNC">Streets of New Capenna (SNC)</option><option value="NEO">Kamigawa: Neon Dynasty (NEO)</option><option value="VOW">Innistrad: Crimson Vow (VOW)</option><option value="MID">Innistrad: Midnight Hunt (MID)</option><option value="AFR">Adventures in the Forgotten Realms (AFR)</option><option value="STX">Strixhaven: School of Mages (STX)</option><option value="KHM">Kaldheim (KHM)</option><option value="ZNR">Zendikar Rising (ZNR)</option><option value="IKO">Ikoria: Lair of Behemoths (IKO)</option><option value="THB">Theros Beyond Death (THB)</option><option value="ELD">Throne of Eldraine (ELD)</option></optgroup><optgroup label="Classic expansions"><option value="WAR">War of the Spark (WAR)</option><option value="RNA">Ravnica Allegiance (RNA)</option><option value="GRN">Guilds of Ravnica (GRN)</option><option value="DOM">Dominaria (DOM)</option><option value="XLN">Ixalan (XLN)</option><option value="RIX">Rivals of Ixalan (RIX)</option><option value="AKH">Amonkhet (AKH)</option><option value="HOU">Hour of Devastation (HOU)</option><option value="KLD">Kaladesh (KLD)</option><option value="AER">Aether Revolt (AER)</option><option value="SOI">Shadows over Innistrad (SOI)</option><option value="EMN">Eldritch Moon (EMN)</option><option value="KTK">Khans of Tarkir (KTK)</option><option value="FRF">Fate Reforged (FRF)</option><option value="DTK">Dragons of Tarkir (DTK)</option><option value="THS">Theros (THS)</option><option value="RTR">Return to Ravnica (RTR)</option><option value="ISD">Innistrad (ISD)</option><option value="NPH">New Phyrexia (NPH)</option><option value="ROE">Rise of the Eldrazi (ROE)</option><option value="ZEN">Zendikar (ZEN)</option><option value="LRW">Lorwyn (LRW)</option><option value="TSP">Time Spiral (TSP)</option><option value="MRD">Mirrodin (MRD)</option><option value="USG">Urza’s Saga (USG)</option><option value="TMP">Tempest (TMP)</option><option value="M21">Core Set 2021 (M21)</option><option value="M20">Core Set 2020 (M20)</option><option value="M19">Core Set 2019 (M19)</option></optgroup><option value="custom">Other set code…</option></select></div>
 <label for="picker">Expansion</label><button id="picker" aria-haspopup="dialog"><span id="picked"></span><span>Change</span></button>
@@ -306,7 +312,120 @@ $('other').onclick=()=>pick('custom');
 $('again').onclick=()=>{window.scrollTo(0,0);$('open').focus()};
 $('browse').onclick=()=>setTab('collection');
 $('reset').onclick=()=>{for(const id of ['search','rarity','colour','finish','legal'])$(id).value='';collection()};
+
+// Original miniature landscapes. Each set has a motif and its own sky colour.
+const landscapes={
+ fort:'CMR:202 CLB:27 DMR:214 FDN:201 DMU:224 DOM:208 ELD:322 AFR:20 WAR:265',
+ crystal:'CMM:269 UMA:187 MM3:210 MH3:259 LCI:164 ZNR:193 IKO:310 ZEN:176 MRD:201 M20:192',
+ sword:'2X2:350 2XM:217 IMA:35 FIN:226 MH1:170 BRO:23 M19:7',
+ peaks:'LTR:22 OTJ:14 KTK:185 FRF:275 KHM:196 TMP:248',
+ temple:'TLA:18 NEO:306',
+ skyline:'SPM:228 TMT:130 DFT:202 SNC:179 RVR:250 RNA:10 GRN:153 RTR:29',
+ orbit:'EMA:223 TSR:274 EOE:238 ROE:276 TSP:246 MH2:310 THB:243',
+ grove:'ECL:279 BLB:101 WOE:174 LRW:62',
+ spire:'INR:260 DSK:350 MKM:210 VOW:342 MID:194 SOI:169 EMN:287 ISD:230',
+ dragon:'TDM:355 DTK:36 MMA:8 A25:240',
+ sun:'AKH:38 HOU:10 THS:195',
+ ship:'ACR:198 XLN:175 RIX:16',
+ machine:'KLD:34 AER:188 NPH:133 ONE:351 MOM:24 USG:37',
+ arcane:'STX:266 SOS:216 MM2:333 M21:230'
+};
+const artSets=new Map();
+for(const [theme,list] of Object.entries(landscapes)){
+ for(const pair of list.split(' ')){
+  const [id,hue]=pair.split(':');
+  artSets.set(id,[theme,Number(hue)]);
+ }
+}
+let artVariant=Math.floor(Math.random()*3),lastArt='';
+function nextArt(){
+ artVariant=(artVariant+1+Math.floor(Math.random()*2))%3;
+ paintPack();
+}
+function paintPack(){
+ const id=code(),type=active?.code===id?$('product').value:'';
+ const key=id+'|'+type+'|'+artVariant;
+ if(lastArt===key)return;
+ lastArt=key;
+ const hash=s=>Array.from(s).reduce((a,c)=>(Math.imul(a,31)+c.charCodeAt(0))>>>0,7);
+ let seed=hash(key);
+ const random=()=>((seed=Math.imul(seed,1664525)+1013904223>>>0)/4294967296);
+ const themes=Object.keys(landscapes);
+ const [theme,hue]=artSets.get(id)||[themes[hash(id)%themes.length],hash(id)%360];
+ const collector=/collector/i.test(type);
+ const title=collector?'Collector':/draft/i.test(type)?'Draft':/arena/i.test(type)?'Arena':/play/i.test(type)?'Play':/^set$/i.test(type)?'Set':/prerelease/i.test(type)?'Prerelease':/promo/i.test(type)?'Promo':/jump/i.test(type)?'Jumpstart':'';
+ text($('edition'),title?title.toUpperCase()+' BOOSTER':(id||'CUSTOM')+' • BOOSTER');
+ const rig=$('rig');
+ rig.classList.toggle('premium',collector);
+ const h=hue+[0,-17,19][artVariant]+(collector?32:0);
+ const color=(s,l,offset=0)=>'hsl('+(h+offset)+' '+s+'% '+l+'%)';
+ const ink=color(55,8),shade=color(51,17),mid=color(54,34),light=color(82,73);
+ const glow=collector?'#abffef':artVariant===1?'#ffc38b':artVariant===2?'#ffad93':'#ffe6a5';
+ rig.style.setProperty('--inkPack',ink);rig.style.setProperty('--edgePack',collector?'#b4fff7':glow);
+ const rep=(n,fn)=>Array.from({length:n},(_,i)=>fn(i)).join('');
+ const path=(d,fill=ink,more='')=>'<path d="'+d+'" fill="'+fill+'" '+more+'/>';
+ const circle=(x,y,r,fill,more='')=>'<circle cx="'+x+'" cy="'+y+'" r="'+r+'" fill="'+fill+'" '+more+'/>';
+ const group=(t,body)=>'<g transform="'+t+'">'+body+'</g>';
+ const grad=(name,a,b,c)=>'<linearGradient id="'+name+'" x2="0" y2="1"><stop stop-color="'+a+'"/><stop offset=".58" stop-color="'+b+'"/><stop offset="1" stop-color="'+c+'"/></linearGradient>';
+ const x=[68,147,105][artVariant],y=[79,92,66][artVariant];
+ let svg='<defs>'+grad('dawn',ink,mid,glow)+grad('metal',glow,light,shade)+grad('fade',ink+'',ink,ink).replace('<stop ','<stop stop-opacity="0" ')+'</defs>';
+ svg+='<rect width="220" height="148" fill="url(#dawn)"/><rect y="148" width="220" height="72" fill="'+shade+'"/>';
+ svg+=rep(52,()=>circle(random()*220,random()*105,random()*.85+.22,glow));
+ svg+=circle(x,y,46,glow,'opacity=".12"')+circle(x,y,35,glow);
+ svg+=rep(3,i=>circle(x,y,41+i*12,'none','stroke="'+glow+'" opacity=".55" stroke-width=".55" '+(i===1?'stroke-dasharray="1 3"':'')));
+ if(theme==='orbit'||theme==='spire'||id==='ECL')svg+=circle(x+10,y-6,32,shade);
+ svg+=rep(10,()=>group('translate('+(random()*250-30)+' '+(60+random()*70)+')',path('M-42 1L0 -2 17 0 42 1Z',glow,'opacity=".32"')));
+ const ridge=(base,amp,fill)=>path('M-10 220 '+rep(19,i=>'L'+(i*14-10)+' '+(base+random()*amp))+'V220Z',fill);
+ svg+=ridge(107,48,mid)+ridge(126,33,shade);
+ if(['ship','fort','temple','sun','peaks'].includes(theme)){
+  svg+=path('M0 151H220V220H0Z','url(#metal)');
+  svg+=rep(38,()=>{const a=random()*40;return path('M'+(x+random()*52-30)+' '+(151+a)+'h'+random()*25+'l-8 1z',glow,'opacity=".8"')});
+ }
+ const tower=(cx,cy,w,slim=false)=>group('translate('+cx+' '+cy+') scale('+w/16+')',
+  path('M-7 85V5L-10 5 0 -'+(slim?40:23)+' 10 5H7V85Z')+
+  path('M0 -20L-9 5H0Z',mid)+path('M-7 6H-3V66H-7Z',shade)+
+  path('M0 -20V-34L14 -31 1 -28V-20Z',glow)+rep(3,i=>path('M-1 '+(10+i*10)+'h2v5h-2Z',glow)));
+ const pine=(a,b,size)=>group('translate('+a+' '+b+') scale('+size+')',path('M0 -58L-9 -32 -5 -34 -13 -18 -7 -21 -16 -4 -2 -8 -2 6 2 6 2 -8 16 -4 7 -21 13 -18 5 -34 9 -32Z'));
+ const gem=(a,b,s)=>group('translate('+a+' '+b+') scale('+s+')',
+  path('M0 -56L28 -7 0 56 -28 -7Z','url(#metal)','stroke="'+glow+'" stroke-width="1.5"')+
+  path('M0 -55L-12 -7 0 52 13 -7Z',shade)+path('M0 -55L0 9 13 -7Z',glow)+path('M-28 -7L0 9 27 -7 0 52Z',light,'opacity=".48"'));
+ const blade=path('M0 -83L9 -57 6 16H-6L-9 -57Z',glow)+path('M0 -80L8 -56 5 16H0Z',mid)+path('M-33 9L0 16 33 9 24 22 4 22 4 51 9 56 0 66 -9 56 -4 51 -4 22 -24 22Z',ink,'stroke="'+glow+'" stroke-width="2"')+circle(0,20,5,light);
+ const scene=()=>{
+  switch(theme){
+   case 'fort':case 'spire':
+    return path('M0 162L30 142 62 148 84 127 110 112 153 126 186 166 119 144 87 154Z')+
+     path('M55 145V112H160V146H126Q110 103 94 146Z')+
+     [71,96,115,133,152].map((a,i)=>tower(a,[102,83,63,93,109][i],[13,15,20,13,11][i],theme==='spire')).join('');
+   case 'temple':
+    return path('M-5 168L36 132 94 129 136 151 165 136 224 166V194L138 166 85 146Z')+
+     group('translate(85 139)',path('M-4 -80V-115L0 -126 4 -80Z')+rep(4,i=>group('translate(0 '+(-70+21*i)+') scale('+(0.52+i*.18)+')',path('M-24 13V0H-46Q-22 -3 0 -21Q22 -3 46 0H24V13Z')+path('M-49 -7Q-29 4 0 -22Q30 4 49 -7Q44 3 28 3H-28Q-44 3 -49 -7Z',ink,'stroke="'+glow+'" stroke-width="1"')+rep(5,j=>path('M'+(j*8-17)+' 5h3v7h-3Z',glow)))))+
+     path('M130 160Q164 98 210 163L203 166Q167 119 137 164Z');
+   case 'crystal':return gem(48,124,.51)+gem(172,112,.65)+gem(110,95,1.22);
+   case 'sword':return group('translate(110 104) rotate(-30)',blade)+group('translate(110 104) rotate(30)',blade);
+   case 'peaks':case 'dragon':{
+    const mountain=path('M-5 157L47 100 62 114 121 44 175 121 188 104 230 166Z',shade)+path('M121 44L147 81 126 70 119 84 111 74 87 94Z',glow)+path('M121 44L62 114 87 98 71 131 111 74Z',mid);
+    if(theme==='peaks')return mountain+pine(32,168,1.2)+pine(181,166,.9);
+    return mountain+path('M8 52Q64 48 104 98L104 88 124 72 135 56 133 68 156 71 161 78 132 77 120 96Q153 45 218 29Q176 54 191 93Q161 83 152 114Q112 105 93 131Q54 163 36 130Q67 148 84 114Q66 87 42 112Q54 77 8 52Z',ink,'stroke="'+glow+'" stroke-width=".8"')+circle(141,72,1.4,glow);
+   }
+   case 'skyline':return rep(17,i=>{const top=43+random()*95;return group('translate('+(i*14-6)+' '+top+')',path('M0 145V0H5V-12H7V0H17V145Z',i%2?ink:shade)+rep(7,j=>path('M2 '+(j*9+4)+'h'+(random()*11+1)+'v2H2Z',j%3?light:glow)))})+path('M0 193L91 143 114 143 174 193Z','url(#metal)');
+   case 'orbit':return group('translate(108 103) rotate(-26)',circle(0,0,50,'url(#metal)')+circle(7,-3,44,ink)+path('M-49 -13C-180 4 -34 37 96 4Q124 -9 49 -12C190 -14 69 28 -55 20Q-164 1 -49 -13Z',glow))+circle(180,51,10,light);
+   case 'grove':return path('M42 192Q104 163 96 113L55 70 89 89 65 38 107 85 125 38 120 85 171 43 129 108Q106 158 170 188L116 164Z')+rep(42,()=>{const t=random()*6.28,r=random()*70;return circle(110+Math.cos(t)*r,63+Math.sin(t)*r*.55,9+random()*14,[ink,shade,mid][Math.floor(random()*3)])})+rep(23,()=>circle(40+random()*140,51+random()*100,1.4,glow));
+   case 'sun':return path('M-20 160L44 83 109 160ZM34 161L132 43 227 161Z',shade)+path('M132 43L98 161H34ZM44 83L28 159H-20Z','url(#metal)')+path('M168 172L172 83 178 68 184 83 187 179Z');
+   case 'ship':return path('M28 140Q90 158 189 127L162 157H55ZM105 147V32H109V147ZM108 35L143 40 108 45Z')+path('M101 48Q79 94 102 131L33 121Q72 100 101 48ZM113 53Q156 80 165 121L113 131Q127 94 113 53Z',glow,'stroke="'+ink+'" stroke-width="3"')+path('M0 151Q44 165 90 158T220 146V157Q100 175 0 155Z',ink);
+   case 'machine':case 'arcane':return group('translate(110 99)',rep(12,i=>group('rotate('+i*30+')',theme==='machine'?path('M-8 -43L-6 -65H6L8 -43Z'):path('M0 -72L8 -24 -8 -24Z',light)))+circle(0,0,51,ink,'stroke="'+glow+'" stroke-width="2"')+circle(0,0,40,shade,'stroke="'+light+'" stroke-dasharray="2 4"')+gem(0,0,.62));
+  }
+ };
+ svg+=group(artVariant===1?'translate(220 0) scale(-1 1)':'translate(0 0)',scene());
+ svg+=path('M0 127L26 150 56 155 94 184 160 167 192 155 220 124V220H0Z');
+ if(['fort','spire','grove','peaks'].includes(theme))svg+=rep(8,i=>pine(i<4?i*12:220-(i-4)*12,174,random()+.5));
+ svg+='<rect y="160" width="220" height="65" fill="url(#fade)"/>';
+ if(collector)svg+=path('M8 166V38L30 16H190L212 38V166L194 184H26Z','none','stroke="#c7ffff" stroke-width="2"')+rep(10,i=>group('translate('+(i%2?13:207)+' '+(49+Math.floor(i/2)*25)+')',path('M0 -7L3 0 0 7 -3 0Z',glow)));
+ $('landscape').innerHTML=svg;
+}
+
+$('artSwap').onclick=nextArt;
 function controls(){
+paintPack();
 const ready=config&&active?.code===code()&&!busy;
 const pending=current.length>revealed;
 $('packLabel').classList.toggle('long',$('packLabel').textContent.length>28);
@@ -376,7 +495,7 @@ function detail(c,collectionKey){
  }
  let href=c.link||sf.get(c.scryId)?.scryfall_uri;if(!href&&c.scryId)href='https://scryfall.com/card/'+encodeURIComponent(c.set.toLowerCase())+'/'+encodeURIComponent(c.number);if(href){let a=node('a','View on Scryfall');a.href=href;a.target='_blank';a.rel='noopener';b.append(a)}$('detail').showModal();$('detail').scrollTop=0}
 function showPack(){$('firstCard').hidden=!current.length||revealed>0;text($('packTitle'),current.length?openedName+' · Pack '+state.packs:'Your pulls');$('cards').replaceChildren(...current.slice(0,revealed).reverse().map(cardTile));$('progress').style.width=(current.length?revealed/current.length*100:0)+'%';let seen=current.slice(0,revealed);text($('packSummary'),current.length?revealed+' / '+current.length+' revealed · '+seen.filter(c=>c.rarity==='rare').length+' rare · '+seen.filter(c=>c.rarity==='mythic').length+' mythic · '+seen.filter(c=>c.finish!=='normal').length+' premium finish':'No pack opened.');controls()}
-function openPacks(n){if(!config||busy||active?.code!==code()||current.length>revealed)return;try{n=Math.max(1,Math.min(100,Math.floor(n)||1));let packs=Array.from({length:n},makePack);for(let p of packs.slice(0,-1))p.forEach(add);current=packs.at(-1);revealed=0;openedName=active.name;state.packs+=n;current.forEach(add);save();text($('stageText'),n===1?'Saved to your collection.':n+' packs added to collection. Reveal the final booster below.');renderAll();$('next').focus({preventScroll:true})}catch(e){text($('status'),'Could not open pack: '+e.message)}}
+function openPacks(n){if(!config||busy||active?.code!==code()||current.length>revealed)return;try{n=Math.max(1,Math.min(100,Math.floor(n)||1));let packs=Array.from({length:n},makePack);for(let p of packs.slice(0,-1))p.forEach(add);current=packs.at(-1);revealed=0;openedName=active.name;state.packs+=n;current.forEach(add);save();nextArt();text($('stageText'),n===1?'Saved to your collection.':n+' packs added to collection. Reveal the final booster below.');renderAll();$('next').focus({preventScroll:true})}catch(e){text($('status'),'Could not open pack: '+e.message)}}
 function reveal(n){revealed=Math.min(current.length,revealed+n);showPack();if(revealed===current.length){text($('stageText'),'Pack complete. All cards saved.');$('again').focus({preventScroll:true})}}
 function setTab(t){tab=t;$('studio').hidden=t!=='packs';$('support').hidden=t!=='packs'||$('setup').hidden;
 for(const el of document.querySelectorAll('[data-tab]'))el.setAttribute('aria-pressed',el.dataset.tab===t);
