@@ -104,6 +104,45 @@ h1{font-size:23px}
 #detailBody .facts{display:flex;justify-content:space-between;flex-wrap:wrap;gap:10px;padding:12px 0;border-top:1px solid var(--line);font-size:14px;color:var(--muted)}
 #detailBody .pip{width:1.1em;height:1.1em;vertical-align:-.18em;margin:0 1px;filter:drop-shadow(0 1px 1px #0008)}
 #detailBody a{display:block;text-align:center;padding:12px;border:1px solid var(--line);border-radius:8px}
+
+.viewbar,#modes{display:flex;align-items:center;gap:12px}
+.viewbar{justify-content:space-between;flex-wrap:wrap;margin:14px 0}
+#modes{gap:0;border-radius:10px;border:1px solid #42585b}
+#modes button{display:flex;gap:8px;align-items:center;justify-content:center;border:0;border-radius:8px;font-size:14px;color:var(--muted);background:none}
+#modes svg{width:18px;height:18px}
+#modes button[aria-pressed=true]{background:var(--gold);color:var(--bg)}
+#modes button:hover:not([aria-pressed=true]){background:#244248}
+#collectionInfo{font-size:14px}
+#collectionNotice:empty{display:none}
+#gallery{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,var(--tile)),1fr));gap:20px 14px}
+#gallery.small{--tile:125px;--cols:3}
+#gallery.medium{--tile:175px;--cols:2}
+#gallery.large{--tile:280px;--cols:1}
+#gallery .tile{min-width:0;position:relative;cursor:pointer}
+#gallery .face{width:100%;overflow-wrap:anywhere;padding:4px}
+#gallery .tile:hover .face{border-color:var(--gold)}
+#gallery .name{display:block;width:100%;min-height:0;border:0;padding:0;background:none;text-align:left;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#gallery .name:after{content:'';position:absolute;inset:0;z-index:3}
+#gallery .name:focus-visible{outline:none}
+#gallery .tile:focus-within{outline:2px solid var(--gold);outline-offset:3px;border-radius:8px}
+#gallery .meta{display:flex;flex-wrap:wrap;gap:3px 6px;justify-content:space-between}
+#gallery .qty{position:absolute;top:6px;right:5px;border-radius:6px;background:#081316ed;border:1px solid #bcc9c8;padding:2px 6px;color:white;font-size:13px;font-weight:700;z-index:2}
+#gallery.small .name,#gallery.small .face{font-size:13px}
+#gallery.small .meta{font-size:12px}
+#detailBody .collection-actions{justify-content:center;margin:10px 0}
+#detailBody .collection-actions button{font-size:14px;min-height:44px}
+#collection #search{flex:1 1 0;min-width:0}
+#collection #filtersBtn,#collection #filesBtn{flex:0 0 auto;padding-inline:12px}
+#filtersBtn[aria-expanded=true],#filesBtn[aria-expanded=true]{color:var(--gold);border-color:var(--gold)}
+@media(max-width:600px){
+ #modes{width:100%}
+ #modes button{flex:1;flex-direction:column;gap:4px;font-size:12px;padding:8px 0}
+ #gallery{grid-template-columns:repeat(var(--cols),minmax(0,1fr));gap:15px 8px}
+ #gallery .name{font-size:14px}
+ #gallery .qty{font-size:11px;padding:2px 4px;top:3px;right:3px}
+ #collection{padding:10px}
+ #collection h2{font-size:21px}
+}
 </style></head><body><main>
 <header><h1><span aria-hidden="true">✦</span> Commander Pack Studio</h1>
 <nav class="tabs" aria-label="Studio"><button data-tab="packs">Boosters</button><button data-tab="collection">Collection</button><button data-tab="deck">Deck</button></nav></header>
@@ -137,7 +176,16 @@ h1{font-size:23px}
 <dialog id="directory" aria-labelledby="heading"><div class="row spread"><h2 id="heading">Choose expansion</h2><button id="closeDir">Close</button></div>
 <input type="search" id="query" placeholder="Search by name or set code" aria-label="Search expansions" autofocus>
 <div id="choices"></div><div class="row"><button id="discover">Load more sets</button><button id="other">Enter set code</button></div><small id="discoverStatus" role="status"></small></dialog>
-<section id="collection" class="panel" hidden><div class="row spread"><h2>Collection</h2><div class="row"><button id="backup">Save backup</button><button id="restoreBtn">Restore backup</button><input id="restore" type="file" accept=".json" hidden><button id="exportCollection">Export list</button></div></div><div class="row"><input id="search" type="search" aria-label="Search collection" class="search" placeholder="Search name or type"><select id="rarity" aria-label="Filter by rarity"><option value="">All rarities</option><option>common</option><option>uncommon</option><option>rare</option><option>mythic</option></select><select id="colour" aria-label="Filter by colour"><option value="">Any colour identity</option><option value="W">White</option><option value="U">Blue</option><option value="B">Black</option><option value="R">Red</option><option value="G">Green</option><option value="C">Colourless</option></select><select id="finish" aria-label="Filter by finish"><option value="">All finishes</option><option value="foil">Foil</option><option value="etched">Etched</option><option value="normal">Nonfoil</option></select><button id="reset">Reset filters</button><select id="legal" aria-label="Filter by legal"><option value="">Any legality</option><option value="legal">Commander legal only</option></select></div><p id="collectionInfo" class="muted"></p><p id="collectionNotice" role="status" aria-live="polite"></p><div class="tablewrap"><table><thead><tr><th>Card</th><th>Qty</th><th>Finish</th><th>EUR / card</th><th>Deck</th></tr></thead><tbody id="collectionRows"></tbody></table></div></section>
+<section id="collection" class="panel" hidden>
+<div class="row spread"><h2>Collection</h2><button id="filesBtn" aria-controls="files" aria-expanded="false">Backup &amp; export</button></div>
+<div class="row" id="files" hidden><button id="backup">Save backup</button><button id="restoreBtn">Restore backup</button><input id="restore" type="file" accept=".json" hidden><button id="exportCollection">Export list</button></div>
+<div class="row"><input id="search" type="search" aria-label="Search collection" class="search" placeholder="Search name or type"><button id="filtersBtn" aria-controls="filters" aria-expanded="false">Filters</button></div>
+<div class="row" id="filters" hidden><select id="rarity" aria-label="Filter by rarity"><option value="">All rarities</option><option>common</option><option>uncommon</option><option>rare</option><option>mythic</option></select><select id="colour" aria-label="Filter by colour"><option value="">Any colour identity</option><option value="W">White</option><option value="U">Blue</option><option value="B">Black</option><option value="R">Red</option><option value="G">Green</option><option value="C">Colourless</option></select><select id="finish" aria-label="Filter by finish"><option value="">All finishes</option><option value="foil">Foil</option><option value="etched">Etched</option><option value="normal">Nonfoil</option></select><select id="legal" aria-label="Filter by legal"><option value="">Any legality</option><option value="legal">Commander legal only</option></select><button id="reset">Reset filters</button></div>
+<div class="viewbar"><div id="modes" role="group" aria-label="Collection view"><button id="mode-list" aria-pressed="false"><svg aria-hidden="true" viewBox="0 0 24 24" fill="currentColor"><path d="M1 3h4v4H1zm7 0h15v4H8zM1 10h4v4H1zm7 0h15v4H8zM1 17h4v4H1zm7 0h15v4H8z"/></svg>List</button>
+<button id="mode-small" aria-pressed="false"><svg aria-hidden="true" viewBox="0 0 24 24" fill="currentColor"><rect x="0" y="0" width="4" height="4" rx="1"/><rect x="6" y="0" width="4" height="4" rx="1"/><rect x="12" y="0" width="4" height="4" rx="1"/><rect x="18" y="0" width="4" height="4" rx="1"/><rect x="0" y="6" width="4" height="4" rx="1"/><rect x="6" y="6" width="4" height="4" rx="1"/><rect x="12" y="6" width="4" height="4" rx="1"/><rect x="18" y="6" width="4" height="4" rx="1"/><rect x="0" y="12" width="4" height="4" rx="1"/><rect x="6" y="12" width="4" height="4" rx="1"/><rect x="12" y="12" width="4" height="4" rx="1"/><rect x="18" y="12" width="4" height="4" rx="1"/><rect x="0" y="18" width="4" height="4" rx="1"/><rect x="6" y="18" width="4" height="4" rx="1"/><rect x="12" y="18" width="4" height="4" rx="1"/><rect x="18" y="18" width="4" height="4" rx="1"/></svg>Small</button>
+<button id="mode-medium" aria-pressed="false"><svg aria-hidden="true" viewBox="0 0 24 24" fill="currentColor"><rect x="0" y="0" width="6" height="6" rx="1"/><rect x="8" y="0" width="6" height="6" rx="1"/><rect x="16" y="0" width="6" height="6" rx="1"/><rect x="0" y="8" width="6" height="6" rx="1"/><rect x="8" y="8" width="6" height="6" rx="1"/><rect x="16" y="8" width="6" height="6" rx="1"/><rect x="0" y="16" width="6" height="6" rx="1"/><rect x="8" y="16" width="6" height="6" rx="1"/><rect x="16" y="16" width="6" height="6" rx="1"/></svg>Medium</button>
+<button id="mode-large" aria-pressed="false"><svg aria-hidden="true" viewBox="0 0 24 24" fill="currentColor"><rect x="0" y="0" width="10" height="10" rx="1"/><rect x="12" y="0" width="10" height="10" rx="1"/><rect x="0" y="12" width="10" height="10" rx="1"/><rect x="12" y="12" width="10" height="10" rx="1"/></svg>Large</button></div><span id="collectionInfo" class="muted" role="status"></span></div>
+<p id="collectionNotice" role="status" aria-live="polite"></p><div id="gallery"></div><div class="tablewrap" id="listView"><table><thead><tr><th>Card</th><th>Qty</th><th>Finish</th><th>EUR / card</th><th>Deck</th></tr></thead><tbody id="collectionRows"></tbody></table></div></section>
 <section id="deck" class="panel" hidden><div class="row spread"><h2>Commander deck</h2><div class="row"><button id="exportDeck">Export decklist</button><button id="clearDeck">Clear deck</button></div></div><label>Commander <select id="commander"><option value="">Choose from your collection</option></select></label> <button id="browse">Browse collection</button><p id="deckInfo" class="muted"></p><p class="small muted">Single-commander builder. Adds owned cards only, with colour identity, legality and singleton checks (basic lands exempt). Partner/background and other special exceptions are not implemented.</p><div class="tablewrap"><table><thead><tr><th>Card</th><th>Qty</th><th>Remove</th></tr></thead><tbody id="deckRows"></tbody></table></div></section>
 <dialog id="detail" aria-labelledby="detailTitle"><div class="row spread"><h2 id="detailTitle"></h2><button id="closeDetail">Close</button></div><div id="detailBody"></div></dialog><footer>Virtual cards only. Pack variants and sheet weights from <a href="https://mtgjson.com/" target="_blank" rel="noopener">MTGJSON</a>; images and indicative EUR prices from <a href="https://scryfall.com/" target="_blank" rel="noopener">Scryfall</a>. Weighted sampling approximates factory collation; colour balancing and print runs are not modelled. Prices may be unavailable and are not sale guarantees. Collection stored locally when supported; use backup to keep it safe. Magic: The Gathering is property of Wizards of the Coast. This is an unofficial fan project.</footer></main>
 <script>
@@ -208,7 +256,7 @@ function add(c){const k=key(c),old=state.collection[k];state.collection[k]={...o
 function price(c){const p=sf.get(c.scryId)?.prices||c.prices||{};const v=p[c.finish==='foil'?'eur_foil':c.finish==='etched'?'eur_etched':'eur'];return v==null||v===''||!Number.isFinite(Number(v))?null:Number(v)}
 function updateStats(){let all=Object.values(state.collection),total=0,r=0,m=0,value=0,priced=0;for(const c of all){total+=c.qty;if(c.rarity==='rare')r+=c.qty;if(c.rarity==='mythic')m+=c.qty;let p=price(c);if(p!==null){value+=p*c.qty;priced+=c.qty}}$('stats').replaceChildren();for(const [v,label] of [[state.packs,'Packs opened'],[total,'Cards collected'],[r,'Rares'],[m,'Mythics'],[fmt(value),'Known value · '+priced+'/'+total+' priced']]){const e=node('div',undefined,'stat');e.append(node('b',v),node('small',label));$('stats').append(e)}}
 function imageURL(c){return sf.get(c.scryId)?.image_uris?.normal||sf.get(c.scryId)?.card_faces?.[0]?.image_uris?.normal||c.image||''}
-function face(c){let f=node('div',undefined,'face '+c.rarity+(c.finish!=='normal'?' foil':''));f.append(node('span',c.name));const url=imageURL(c);if(url){const im=node('img');im.alt=c.name;im.loading='lazy';im.src=url;im.onerror=()=>im.remove();f.append(im)}return f}
+function face(c){let f=node('div',undefined,'face '+c.rarity+(c.finish!=='normal'?' foil':''));f.append(node('span',c.name));const url=imageURL(c)||(/^[0-9a-f-]{36}$/i.test(c.scryId)?'https://cards.scryfall.io/normal/front/'+c.scryId[0]+'/'+c.scryId[1]+'/'+c.scryId+'.jpg':'');if(url){const im=node('img');im.alt=c.name;im.loading='lazy';im.src=url;im.onerror=()=>im.remove();f.append(im)}return f}
 function cardTile(c){let e=node('div',undefined,'card');let f=face(c);f.tabIndex=0;f.setAttribute('role','button');f.setAttribute('aria-label','View '+c.name);f.onkeydown=e=>{if(['Enter',' '].includes(e.key)){e.preventDefault();detail(c)}};f.onclick=()=>detail(c);f.style.cursor='pointer';e.append(f,node('div',c.name,'name'),node('div',c.rarity+' · '+finishName(c.finish)+' · '+(price(c)===null?'—':fmt(price(c))),'meta'));return e}
 const pipNames={W:'White',U:'Blue',B:'Black',R:'Red',G:'Green',C:'Colourless',S:'Snow',T:'Tap',Q:'Untap',P:'Phyrexian',E:'Energy'};
 function withSymbols(el,value){
@@ -224,7 +272,7 @@ function withSymbols(el,value){
  }
  return el;
 }
-function detail(c){
+function detail(c,collectionKey){
  text($('detailTitle'),c.name);
  const b=$('detailBody');
  b.replaceChildren(face(c));
@@ -241,6 +289,10 @@ function detail(c){
  withSymbols(identity,c.identity.length?c.identity.map(k=>'{'+k+'}').join(''):'Colourless');
  facts.append(node('span','Commander · '+(c.legal||'unknown')),identity);
  b.append(facts);
+ if(collectionKey){
+  const p=price(c);
+  b.append(node('div',c.qty+' owned · '+finishName(c.finish)+(p===null?'':' · '+fmt(p)+' each'),'muted'),collectionActions(collectionKey,c,true));
+ }
  let href=c.link||sf.get(c.scryId)?.scryfall_uri;if(!href&&c.scryId)href='https://scryfall.com/card/'+encodeURIComponent(c.set.toLowerCase())+'/'+encodeURIComponent(c.number);if(href){let a=node('a','View on Scryfall');a.href=href;a.target='_blank';a.rel='noopener';b.append(a)}$('detail').showModal();$('detail').scrollTop=0}
 function showPack(){text($('packTitle'),current.length?openedName+' · Pack '+state.packs:'Your pulls');$('cards').replaceChildren(...current.slice(0,revealed).reverse().map(cardTile));$('progress').style.width=(current.length?revealed/current.length*100:0)+'%';let seen=current.slice(0,revealed);text($('packSummary'),current.length?revealed+' / '+current.length+' revealed · '+seen.filter(c=>c.rarity==='rare').length+' rare · '+seen.filter(c=>c.rarity==='mythic').length+' mythic · '+seen.filter(c=>c.finish!=='normal').length+' premium finish':'No pack opened.');controls()}
 function openPacks(n){if(!config||busy||active?.code!==code()||current.length>revealed)return;try{n=Math.max(1,Math.min(100,Math.floor(n)||1));let packs=Array.from({length:n},makePack);for(let p of packs.slice(0,-1))p.forEach(add);current=packs.at(-1);revealed=0;openedName=active.name;state.packs+=n;current.forEach(add);save();setTab('packs');$('next').focus();text($('stageText'),n===1?'Saved to your collection.':n+' packs added to collection. Reveal the final booster below.');renderAll()}catch(e){text($('status'),'Could not open pack: '+e.message)}}
@@ -251,7 +303,77 @@ window.scrollTo(0,0);for(const e of document.querySelectorAll('[data-tab]'))e.cl
 function cell(r,t){let c=node('td');if(t instanceof Node)c.append(t);else c.textContent=t;r.append(c);return c}
 function matching(c){let q=$('search').value.toLowerCase(),col=$('colour').value;return (!q||(c.name+' '+c.type).toLowerCase().includes(q))&&(!$('rarity').value||c.rarity===$('rarity').value)&&(!col||(col==='C'?!c.identity.length:c.identity.includes(col)))&&(!$('finish').value||c.finish===$('finish').value)&&(!$('legal').value||c.legal==='legal')}
 function removeFromCollection(k,all=false){const c=state.collection[k];if(!c)return;const reserved=(state.deck[k]||0)+(state.commander===k?1:0);const n=all?c.qty:1;if(c.qty-n<reserved){text($('collectionNotice'),'Cannot remove '+c.name+': '+reserved+' cop'+(reserved===1?'y is':'ies are')+' used in your Commander deck. Remove it from the deck or choose a different commander first.');return}if((all||c.qty===1)&&!confirm('Remove '+n+' cop'+(n===1?'y':'ies')+' of '+c.name+' ('+finishName(c.finish)+') from your collection?'))return;c.qty-=n;if(c.qty===0)delete state.collection[k];save();renderAll();text($('collectionNotice'),'Removed '+n+' cop'+(n===1?'y':'ies')+' of '+c.name+'. Collection saved.')}
-function collection(){let all=Object.entries(state.collection).filter(([,c])=>matching(c)).sort((a,b)=>a[1].name.localeCompare(b[1].name));text($('collectionInfo'),!Object.keys(state.collection).length?'Open your first booster to start collecting.':all.length?all.length+' matching printings and finishes':'No matches. Try resetting the filters.');let body=$('collectionRows');body.replaceChildren();for(const [k,c] of all){let r=node('tr'),link=button(c.name,()=>detail(c));const cardCell=cell(r,link);const actions=node('div',undefined,'collection-actions');const remove=button('− Remove 1',()=>removeFromCollection(k));remove.className='remove-card';remove.setAttribute('aria-label','Remove one copy of '+c.name);actions.append(remove);if(c.qty>1){const all=button('Delete all',()=>removeFromCollection(k,true));all.className='remove-card';all.setAttribute('aria-label','Delete all copies of '+c.name);actions.append(all)}cardCell.append(actions);cell(r,c.qty);cell(r,finishName(c.finish));cell(r,price(c)===null?'—':fmt(price(c)));cell(r,button('+ Add to deck',()=>addDeck(k)));body.append(r)}}
+const layouts=['list','small','medium','large'];
+let layout='medium';
+try{
+ const saved=localStorage.getItem('commander-collection-view');
+ if(layouts.includes(saved))layout=saved;
+}catch{}
+for(const mode of layouts){
+ $('mode-'+mode).onclick=()=>{
+  layout=mode;
+  try{localStorage.setItem('commander-collection-view',mode)}catch{}
+  collection();
+ };
+}
+for(const id of ['filters','files']){
+ const toggle=$(id+'Btn');
+ toggle.onclick=()=>{
+  $(id).hidden=!$(id).hidden;
+  toggle.setAttribute('aria-expanded',String(!$(id).hidden));
+ };
+}
+function collectionActions(k,c,inDialog=false){
+ function run(fn,...args){
+  if(inDialog)$('detail').close();
+  fn(...args);
+ }
+ const actions=node('div',undefined,'collection-actions');const remove=button('− Remove 1',()=>run(removeFromCollection,k));remove.className='remove-card';remove.setAttribute('aria-label','Remove one copy of '+c.name);actions.append(remove);if(c.qty>1){const all=button('Delete all',()=>run(removeFromCollection,k,true));all.className='remove-card';all.setAttribute('aria-label','Delete all copies of '+c.name);actions.append(all)}
+ if(inDialog)actions.prepend(button('+ Add to deck',()=>run(addDeck,k)));
+ return actions;
+}
+function artTile(k,c){
+ const tile=node('div',undefined,'tile');
+ const image=face(c);
+ image.setAttribute('aria-hidden','true');
+ const link=button(c.name,()=>detail(c,k));
+ link.title=c.name;
+ link.className='name';
+ link.setAttribute('aria-label','View '+c.name+', '+finishName(c.finish)+', quantity '+c.qty);
+ const meta=node('div',undefined,'meta');
+ const p=price(c);
+ meta.append(node('span',finishName(c.finish)),node('span',p===null?'—':fmt(p)));
+ tile.append(image,link,meta);
+ if(c.qty>1)tile.append(node('span','×'+c.qty,'qty'));
+ return tile;
+}
+function collection(){
+ const all=Object.entries(state.collection).filter(([,c])=>matching(c)).sort((a,b)=>a[1].name.localeCompare(b[1].name));
+ const count=['rarity','colour','finish','legal'].filter(id=>$(id).value).length;
+ text($('filtersBtn'),count?'Filters ('+count+')':'Filters');
+ text($('collectionInfo'),!Object.keys(state.collection).length?'Open your first booster to start collecting.':all.length?all.length+' matching '+(all.length===1?'printing':'printings'):'No matches. Clear search or reset filters.');
+ for(const mode of layouts)$('mode-'+mode).setAttribute('aria-pressed',String(layout===mode));
+ const gallery=$('gallery'),body=$('collectionRows');
+ const list=layout==='list';
+ $('listView').hidden=!list;
+ gallery.hidden=list;
+ gallery.className=layout;
+ body.replaceChildren();
+ gallery.replaceChildren();
+ if(!list){
+  for(const [k,c] of all)gallery.append(artTile(k,c));
+  return;
+ }
+ for(const [k,c] of all){
+  const r=node('tr');
+  cell(r,button(c.name,()=>detail(c,k))).append(collectionActions(k,c));
+  cell(r,c.qty);
+  cell(r,finishName(c.finish));
+  cell(r,price(c)===null?'—':fmt(price(c)));
+  cell(r,button('+ Add to deck',()=>addDeck(k)));
+  body.append(r);
+ }
+}
 function commanderOptions(){let sel=$('commander');sel.replaceChildren(new Option('Choose from your collection',''));let seen=new Set();for(const [k,c] of Object.entries(state.collection).sort((a,b)=>a[1].name.localeCompare(b[1].name))){if(c.eligible&&c.legal==='legal'&&!seen.has(c.oracle)){seen.add(c.oracle);sel.add(new Option(c.name+' · '+(c.identity.join('')||'C'),k))}}if(state.commander&&!Array.from(sel.options).some(o=>o.value===state.commander)){let c=state.collection[state.commander];if(c)sel.add(new Option(c.name,state.commander))}sel.value=state.commander||''}
 function compatible(c,cmd){return c.legal==='legal'&&c.identity.every(x=>cmd.identity.includes(x))&&c.oracle!==cmd.oracle}
 function addDeck(k){let c=state.collection[k],cmd=state.collection[state.commander];if(!cmd){setTab('deck');text($('deckInfo'),'Choose a commander before adding cards.');return}if(!compatible(c,cmd)){setTab('deck');text($('deckInfo'),c.name+' is not eligible for this commander (colour identity, legality, or commander duplicate).');return}let same=Object.entries(state.deck).reduce((n,[x,q])=>n+(state.collection[x]?.oracle===c.oracle?q:0),0);let total=Object.values(state.deck).reduce((a,b)=>a+b,0);if((!c.basic&&same>=1)||(state.deck[k]||0)>=c.qty||total>=99){setTab('deck');text($('deckInfo'),'Cannot add '+c.name+': singleton, owned quantity or deck size limit.');return}state.deck[k]=(state.deck[k]||0)+1;text($('collectionNotice'),c.name+' added to deck.');save();renderAll()}
