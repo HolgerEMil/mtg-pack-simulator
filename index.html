@@ -126,7 +126,7 @@ h1{font-size:23px}
 #gallery .name:focus-visible{outline:none}
 #gallery .tile:focus-within{outline:2px solid var(--gold);outline-offset:3px;border-radius:8px}
 #gallery .meta{display:flex;flex-wrap:wrap;gap:3px 6px;justify-content:space-between}
-#gallery .qty{position:absolute;top:6px;right:5px;border-radius:6px;background:#081316ed;border:1px solid #bcc9c8;padding:2px 6px;color:white;font-size:13px;font-weight:700;z-index:2}
+#gallery .qty{color:var(--gold);font-weight:700}
 #gallery.small .name,#gallery.small .face{font-size:13px}
 #gallery.small .meta{font-size:12px}
 #detailBody .collection-actions{justify-content:center;margin:10px 0}
@@ -139,7 +139,7 @@ h1{font-size:23px}
  #modes button{flex:1;flex-direction:column;gap:4px;font-size:12px;padding:8px 0}
  #gallery{grid-template-columns:repeat(var(--cols),minmax(0,1fr));gap:15px 8px}
  #gallery .name{font-size:14px}
- #gallery .qty{font-size:11px;padding:2px 4px;top:3px;right:3px}
+ 
  #collection{padding:10px}
  #collection h2{font-size:21px}
 }
@@ -344,7 +344,7 @@ function artTile(k,c){
  const p=price(c);
  meta.append(node('span',finishName(c.finish)),node('span',p===null?'—':fmt(p)));
  tile.append(image,link,meta);
- if(c.qty>1)tile.append(node('span','×'+c.qty,'qty'));
+ if(c.qty>1)meta.prepend(node('span','×'+c.qty,'qty'));
  return tile;
 }
 function collection(){
