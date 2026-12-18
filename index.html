@@ -91,6 +91,19 @@ h1{font-size:23px}
 #directory button{font-size:14px}
 }
 @media(prefers-reduced-motion:reduce){.foilPack{transition:none}}
+
+#detail{padding:0;max-height:92dvh;overscroll-behavior:contain}
+#detail>.row{position:sticky;top:0;z-index:4;flex-wrap:nowrap;padding:12px 16px;background:var(--panel);border-bottom:1px solid var(--line)}
+#detailTitle{font-size:clamp(20px,5vw,25px);overflow-wrap:anywhere}
+#detailBody{padding:16px 20px 20px;overflow-wrap:anywhere}
+#detailBody .face{width:min(100%,310px, max(230px,36dvh));margin:0 auto 16px;box-shadow:0 6px 16px #0006}
+#detailBody .face img{width:100%;height:100%}
+#detailBody .cost{display:flex;align-items:center;justify-content:center;flex-wrap:wrap;gap:4px;font-size:23px;margin-bottom:8px}
+#detailBody .cardType{text-align:center;font-weight:650;color:var(--gold)}
+#detailBody .rules{white-space:pre-line;line-height:1.55;font-size:16px;margin:14px 0}
+#detailBody .facts{display:flex;justify-content:space-between;flex-wrap:wrap;gap:10px;padding:12px 0;border-top:1px solid var(--line);font-size:14px;color:var(--muted)}
+#detailBody .pip{width:1.1em;height:1.1em;vertical-align:-.18em;margin:0 1px;filter:drop-shadow(0 1px 1px #0008)}
+#detailBody a{display:block;text-align:center;padding:12px;border:1px solid var(--line);border-radius:8px}
 </style></head><body><main>
 <header><h1><span aria-hidden="true">✦</span> Commander Pack Studio</h1>
 <nav class="tabs" aria-label="Studio"><button data-tab="packs">Boosters</button><button data-tab="collection">Collection</button><button data-tab="deck">Deck</button></nav></header>
@@ -126,7 +139,7 @@ h1{font-size:23px}
 <div id="choices"></div><div class="row"><button id="discover">Load more sets</button><button id="other">Enter set code</button></div><small id="discoverStatus" role="status"></small></dialog>
 <section id="collection" class="panel" hidden><div class="row spread"><h2>Collection</h2><div class="row"><button id="backup">Save backup</button><button id="restoreBtn">Restore backup</button><input id="restore" type="file" accept=".json" hidden><button id="exportCollection">Export list</button></div></div><div class="row"><input id="search" type="search" aria-label="Search collection" class="search" placeholder="Search name or type"><select id="rarity" aria-label="Filter by rarity"><option value="">All rarities</option><option>common</option><option>uncommon</option><option>rare</option><option>mythic</option></select><select id="colour" aria-label="Filter by colour"><option value="">Any colour identity</option><option value="W">White</option><option value="U">Blue</option><option value="B">Black</option><option value="R">Red</option><option value="G">Green</option><option value="C">Colourless</option></select><select id="finish" aria-label="Filter by finish"><option value="">All finishes</option><option value="foil">Foil</option><option value="etched">Etched</option><option value="normal">Nonfoil</option></select><button id="reset">Reset filters</button><select id="legal" aria-label="Filter by legal"><option value="">Any legality</option><option value="legal">Commander legal only</option></select></div><p id="collectionInfo" class="muted"></p><p id="collectionNotice" role="status" aria-live="polite"></p><div class="tablewrap"><table><thead><tr><th>Card</th><th>Qty</th><th>Finish</th><th>EUR / card</th><th>Deck</th></tr></thead><tbody id="collectionRows"></tbody></table></div></section>
 <section id="deck" class="panel" hidden><div class="row spread"><h2>Commander deck</h2><div class="row"><button id="exportDeck">Export decklist</button><button id="clearDeck">Clear deck</button></div></div><label>Commander <select id="commander"><option value="">Choose from your collection</option></select></label> <button id="browse">Browse collection</button><p id="deckInfo" class="muted"></p><p class="small muted">Single-commander builder. Adds owned cards only, with colour identity, legality and singleton checks (basic lands exempt). Partner/background and other special exceptions are not implemented.</p><div class="tablewrap"><table><thead><tr><th>Card</th><th>Qty</th><th>Remove</th></tr></thead><tbody id="deckRows"></tbody></table></div></section>
-<dialog id="detail"><div class="row spread"><h2 id="detailTitle"></h2><button id="closeDetail">Close</button></div><div id="detailBody"></div></dialog><footer>Virtual cards only. Pack variants and sheet weights from <a href="https://mtgjson.com/" target="_blank" rel="noopener">MTGJSON</a>; images and indicative EUR prices from <a href="https://scryfall.com/" target="_blank" rel="noopener">Scryfall</a>. Weighted sampling approximates factory collation; colour balancing and print runs are not modelled. Prices may be unavailable and are not sale guarantees. Collection stored locally when supported; use backup to keep it safe. Magic: The Gathering is property of Wizards of the Coast. This is an unofficial fan project.</footer></main>
+<dialog id="detail" aria-labelledby="detailTitle"><div class="row spread"><h2 id="detailTitle"></h2><button id="closeDetail">Close</button></div><div id="detailBody"></div></dialog><footer>Virtual cards only. Pack variants and sheet weights from <a href="https://mtgjson.com/" target="_blank" rel="noopener">MTGJSON</a>; images and indicative EUR prices from <a href="https://scryfall.com/" target="_blank" rel="noopener">Scryfall</a>. Weighted sampling approximates factory collation; colour balancing and print runs are not modelled. Prices may be unavailable and are not sale guarantees. Collection stored locally when supported; use backup to keep it safe. Magic: The Gathering is property of Wizards of the Coast. This is an unofficial fan project.</footer></main>
 <script>
 'use strict';
 const $=id=>document.getElementById(id),sets=new Map(),catalog=new Map(),sf=new Map(),sfLoaded=new Set();let active=null,config=null,current=[],revealed=0,busy=false,queuedLoad=false,tab='packs';const storage='commander-studio-v2';let state={packs:0,collection:{},commander:'',deck:{}};
@@ -195,9 +208,40 @@ function add(c){const k=key(c),old=state.collection[k];state.collection[k]={...o
 function price(c){const p=sf.get(c.scryId)?.prices||c.prices||{};const v=p[c.finish==='foil'?'eur_foil':c.finish==='etched'?'eur_etched':'eur'];return v==null||v===''||!Number.isFinite(Number(v))?null:Number(v)}
 function updateStats(){let all=Object.values(state.collection),total=0,r=0,m=0,value=0,priced=0;for(const c of all){total+=c.qty;if(c.rarity==='rare')r+=c.qty;if(c.rarity==='mythic')m+=c.qty;let p=price(c);if(p!==null){value+=p*c.qty;priced+=c.qty}}$('stats').replaceChildren();for(const [v,label] of [[state.packs,'Packs opened'],[total,'Cards collected'],[r,'Rares'],[m,'Mythics'],[fmt(value),'Known value · '+priced+'/'+total+' priced']]){const e=node('div',undefined,'stat');e.append(node('b',v),node('small',label));$('stats').append(e)}}
 function imageURL(c){return sf.get(c.scryId)?.image_uris?.normal||sf.get(c.scryId)?.card_faces?.[0]?.image_uris?.normal||c.image||''}
-function face(c){let f=node('div',undefined,'face '+c.rarity+(c.finish!=='normal'?' foil':''));f.append(node('span',c.name+'\n'+c.mana));const url=imageURL(c);if(url){const im=node('img');im.alt=c.name;im.loading='lazy';im.src=url;im.onerror=()=>im.remove();f.append(im)}return f}
+function face(c){let f=node('div',undefined,'face '+c.rarity+(c.finish!=='normal'?' foil':''));f.append(node('span',c.name));const url=imageURL(c);if(url){const im=node('img');im.alt=c.name;im.loading='lazy';im.src=url;im.onerror=()=>im.remove();f.append(im)}return f}
 function cardTile(c){let e=node('div',undefined,'card');let f=face(c);f.tabIndex=0;f.setAttribute('role','button');f.setAttribute('aria-label','View '+c.name);f.onkeydown=e=>{if(['Enter',' '].includes(e.key)){e.preventDefault();detail(c)}};f.onclick=()=>detail(c);f.style.cursor='pointer';e.append(f,node('div',c.name,'name'),node('div',c.rarity+' · '+finishName(c.finish)+' · '+(price(c)===null?'—':fmt(price(c))),'meta'));return e}
-function detail(c){text($('detailTitle'),c.name);let b=$('detailBody');b.replaceChildren();let f=face(c);f.style.width='220px';b.append(f,node('p',c.mana+'  '+c.type),node('p',c.text),node('p','Commander: '+(c.legal||'unknown')+' · Colour identity: '+(c.identity.join(' ')||'colourless')));let href=c.link||sf.get(c.scryId)?.scryfall_uri;if(!href&&c.scryId)href='https://scryfall.com/card/'+encodeURIComponent(c.set.toLowerCase())+'/'+encodeURIComponent(c.number);if(href){let a=node('a','View on Scryfall');a.href=href;a.target='_blank';a.rel='noopener';b.append(a)}$('detail').showModal()}
+const pipNames={W:'White',U:'Blue',B:'Black',R:'Red',G:'Green',C:'Colourless',S:'Snow',T:'Tap',Q:'Untap',P:'Phyrexian',E:'Energy'};
+function withSymbols(el,value){
+ for(const bit of (value||'').split(/(\{[A-Za-z0-9/½∞]+\})/g)){
+  if(!bit)continue;
+  if(!bit.startsWith('{')){el.append(bit);continue}
+  const code=bit.slice(1,-1).toUpperCase();
+  const img=node('img',undefined,'pip');
+  img.alt=img.title=code.split('/').map(k=>pipNames[k]||k).join(' or ');
+  img.onerror=()=>img.replaceWith(bit);
+  img.src='https://svgs.scryfall.io/card-symbols/'+encodeURIComponent(code.replaceAll('/',''))+'.svg';
+  el.append(img);
+ }
+ return el;
+}
+function detail(c){
+ text($('detailTitle'),c.name);
+ const b=$('detailBody');
+ b.replaceChildren(face(c));
+ if(c.mana){
+  const cost=withSymbols(node('div',undefined,'cost'),c.mana);
+  cost.setAttribute('role','group');
+  cost.setAttribute('aria-label','Mana cost');
+  b.append(cost);
+ }
+ b.append(node('div',c.type,'cardType'));
+ if(c.text)b.append(withSymbols(node('p',undefined,'rules'),c.text));
+ const facts=node('div',undefined,'facts');
+ const identity=node('span','Colour identity ');
+ withSymbols(identity,c.identity.length?c.identity.map(k=>'{'+k+'}').join(''):'Colourless');
+ facts.append(node('span','Commander · '+(c.legal||'unknown')),identity);
+ b.append(facts);
+ let href=c.link||sf.get(c.scryId)?.scryfall_uri;if(!href&&c.scryId)href='https://scryfall.com/card/'+encodeURIComponent(c.set.toLowerCase())+'/'+encodeURIComponent(c.number);if(href){let a=node('a','View on Scryfall');a.href=href;a.target='_blank';a.rel='noopener';b.append(a)}$('detail').showModal();$('detail').scrollTop=0}
 function showPack(){text($('packTitle'),current.length?openedName+' · Pack '+state.packs:'Your pulls');$('cards').replaceChildren(...current.slice(0,revealed).reverse().map(cardTile));$('progress').style.width=(current.length?revealed/current.length*100:0)+'%';let seen=current.slice(0,revealed);text($('packSummary'),current.length?revealed+' / '+current.length+' revealed · '+seen.filter(c=>c.rarity==='rare').length+' rare · '+seen.filter(c=>c.rarity==='mythic').length+' mythic · '+seen.filter(c=>c.finish!=='normal').length+' premium finish':'No pack opened.');controls()}
 function openPacks(n){if(!config||busy||active?.code!==code()||current.length>revealed)return;try{n=Math.max(1,Math.min(100,Math.floor(n)||1));let packs=Array.from({length:n},makePack);for(let p of packs.slice(0,-1))p.forEach(add);current=packs.at(-1);revealed=0;openedName=active.name;state.packs+=n;current.forEach(add);save();setTab('packs');$('next').focus();text($('stageText'),n===1?'Saved to your collection.':n+' packs added to collection. Reveal the final booster below.');renderAll()}catch(e){text($('status'),'Could not open pack: '+e.message)}}
 function reveal(n){revealed=Math.min(current.length,revealed+n);showPack();if(revealed===current.length){text($('stageText'),'Pack complete. All cards saved.');$('packs').scrollIntoView();$('again').focus({preventScroll:true})}}
