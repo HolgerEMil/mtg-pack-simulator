@@ -240,7 +240,7 @@ h1{font-size:23px}
 <button id="open" class="primary" disabled>Open booster</button>
 <details id="multi"><summary>Open multiple packs</summary><div class="row"><label>Packs <input id="batch" type="number" min="1" max="100" required value="24" style="width:85px"></label><button id="openBatch" disabled>Open batch</button></div><small>All cards go to your collection. Only the last pack is revealed.</small></details>
 </div></section>
-<section id="packs" class="panel" hidden><div class="row spread"><h2 id="packTitle"></h2><div class="row"><button id="next" class="primary">Reveal next</button><button id="all">Reveal all</button><button id="again">Back to boosters</button></div></div>
+<section id="packs" class="panel" hidden><div class="row spread"><h2 id="packTitle" tabindex="-1"></h2><div class="row"><button id="next" class="primary">Reveal next</button><button id="all">Reveal all</button></div></div>
 <div class="bar"><div id="progress"></div></div><div id="packSummary" role="status"></div><div id="stageText" class="muted"></div><button id="firstCard" aria-label="Reveal first card" hidden><span class="backPlate"></span><span class="backPlate"></span><span class="backPlate"></span></button><div id="cards" class="cards"></div></section>
 </div>
 <div id="stats" class="stats"></div>
@@ -309,7 +309,6 @@ $('picker').onclick=()=>{$('query').value='';listSets();$('directory').showModal
 $('closeDir').onclick=()=>$('directory').close();
 $('query').oninput=listSets;
 $('other').onclick=()=>pick('custom');
-$('again').onclick=()=>{window.scrollTo(0,0);$('open').focus()};
 $('browse').onclick=()=>setTab('collection');
 $('reset').onclick=()=>{for(const id of ['search','rarity','colour','finish','legal'])$(id).value='';collection()};
 
@@ -435,7 +434,6 @@ $('load').hidden=busy||($('set').value!=='custom'&&!!ready);
 $('support').hidden=tab!=='packs';
 $('packs').hidden=!current.length;
 $('next').hidden=$('all').hidden=!pending;
-$('again').hidden=pending;
 $('picker').disabled=pending;
 text($('open'),pending?'Cards below ↓':'Open booster');
 text($('hint'),pending?'Finish revealing your pack below':packHint());
@@ -496,7 +494,7 @@ function detail(c,collectionKey){
  let href=c.link||sf.get(c.scryId)?.scryfall_uri;if(!href&&c.scryId)href='https://scryfall.com/card/'+encodeURIComponent(c.set.toLowerCase())+'/'+encodeURIComponent(c.number);if(href){let a=node('a','View on Scryfall');a.href=href;a.target='_blank';a.rel='noopener';b.append(a)}$('detail').showModal();$('detail').scrollTop=0}
 function showPack(){$('firstCard').hidden=!current.length||revealed>0;text($('packTitle'),current.length?openedName+' · Pack '+state.packs:'Your pulls');$('cards').replaceChildren(...current.slice(0,revealed).reverse().map(cardTile));$('progress').style.width=(current.length?revealed/current.length*100:0)+'%';let seen=current.slice(0,revealed);text($('packSummary'),current.length?revealed+' / '+current.length+' revealed · '+seen.filter(c=>c.rarity==='rare').length+' rare · '+seen.filter(c=>c.rarity==='mythic').length+' mythic · '+seen.filter(c=>c.finish!=='normal').length+' premium finish':'No pack opened.');controls()}
 function openPacks(n){if(!config||busy||active?.code!==code()||current.length>revealed)return;try{n=Math.max(1,Math.min(100,Math.floor(n)||1));let packs=Array.from({length:n},makePack);for(let p of packs.slice(0,-1))p.forEach(add);current=packs.at(-1);revealed=0;openedName=active.name;state.packs+=n;current.forEach(add);save();nextArt();text($('stageText'),n===1?'Saved to your collection.':n+' packs added to collection. Reveal the final booster below.');renderAll();$('next').focus({preventScroll:true})}catch(e){text($('status'),'Could not open pack: '+e.message)}}
-function reveal(n){revealed=Math.min(current.length,revealed+n);showPack();if(revealed===current.length){text($('stageText'),'Pack complete. All cards saved.');$('again').focus({preventScroll:true})}}
+function reveal(n){revealed=Math.min(current.length,revealed+n);showPack();if(revealed===current.length){text($('stageText'),'Pack complete. All cards saved.');$('packTitle').focus({preventScroll:true})}}
 function setTab(t){tab=t;$('studio').hidden=t!=='packs';$('support').hidden=t!=='packs'||$('setup').hidden;
 for(const el of document.querySelectorAll('[data-tab]'))el.setAttribute('aria-pressed',el.dataset.tab===t);
 window.scrollTo(0,0);for(const e of document.querySelectorAll('[data-tab]'))e.classList.toggle('active',e.dataset.tab===t);for(const id of ['collection','deck'])$(id).hidden=id!==t;renderAll()}
