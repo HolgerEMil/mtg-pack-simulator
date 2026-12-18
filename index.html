@@ -143,6 +143,34 @@ h1{font-size:23px}
  #collection{padding:10px}
  #collection h2{font-size:21px}
 }
+
+#importer{width:min(94vw,620px);max-height:92dvh;overscroll-behavior:contain}
+#importer>.row:first-child{position:sticky;top:-18px;z-index:2;background:var(--panel);padding:12px 0}
+#deckText,#pickLeader{width:100%;margin:7px 0 12px;font:16px/1.45 system-ui;color:var(--ink);background:#09181c;border:1px solid #53686c;border-radius:8px;padding:10px}
+#deckText{resize:vertical}
+#buildList{width:100%}
+#parseNote{color:var(--gold);overflow-wrap:anywhere}
+.plan{padding:14px;border:1px solid #40565a;background:#0b1a1e;border-radius:12px;margin:12px 0 18px;font-size:14px}
+.plan h3{margin:0;color:var(--ink);font:22px Georgia}
+.plan .track{height:11px;background:#34484b;display:flex;overflow:hidden;border-radius:6px;margin:14px 0 10px}
+.plan .legend{display:flex;flex-wrap:wrap;gap:6px 16px;font-weight:650}
+.plan .line{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:9px 0;border-top:1px solid var(--line);overflow-wrap:anywhere}
+.plan .line b{flex:none}
+.plan summary{color:var(--ink);font-weight:600}
+.plan p{margin:10px 0}
+.plan button{font-size:14px;margin:6px 6px 0 0}
+.plan details{margin-top:5px}
+@media(max-width:600px){
+ #deck>.row:first-child .row{width:100%;gap:6px}
+ #deck>.row:first-child .row button{flex:auto;font-size:14px;padding:7px}
+ #deck #importDeck{flex-basis:100%}
+ .plan{padding:10px}
+ #importer{padding:14px}
+ #importer>.row:first-child{top:-14px}
+ #importer .row button{font-size:14px;padding:8px}
+}
+
+#review{scroll-margin-top:76px}#importer #buildList{position:sticky;bottom:0;box-shadow:0 6px 12px #112125}
 </style></head><body><main>
 <header><h1><span aria-hidden="true">✦</span> Commander Pack Studio</h1>
 <nav class="tabs" aria-label="Studio"><button data-tab="packs">Boosters</button><button data-tab="collection">Collection</button><button data-tab="deck">Deck</button></nav></header>
@@ -186,7 +214,19 @@ h1{font-size:23px}
 <button id="mode-medium" aria-pressed="false"><svg aria-hidden="true" viewBox="0 0 24 24" fill="currentColor"><rect x="0" y="0" width="6" height="6" rx="1"/><rect x="8" y="0" width="6" height="6" rx="1"/><rect x="16" y="0" width="6" height="6" rx="1"/><rect x="0" y="8" width="6" height="6" rx="1"/><rect x="8" y="8" width="6" height="6" rx="1"/><rect x="16" y="8" width="6" height="6" rx="1"/><rect x="0" y="16" width="6" height="6" rx="1"/><rect x="8" y="16" width="6" height="6" rx="1"/><rect x="16" y="16" width="6" height="6" rx="1"/></svg>Medium</button>
 <button id="mode-large" aria-pressed="false"><svg aria-hidden="true" viewBox="0 0 24 24" fill="currentColor"><rect x="0" y="0" width="10" height="10" rx="1"/><rect x="12" y="0" width="10" height="10" rx="1"/><rect x="0" y="12" width="10" height="10" rx="1"/><rect x="12" y="12" width="10" height="10" rx="1"/></svg>Large</button></div><span id="collectionInfo" class="muted" role="status"></span></div>
 <p id="collectionNotice" role="status" aria-live="polite"></p><div id="gallery"></div><div class="tablewrap" id="listView"><table><thead><tr><th>Card</th><th>Qty</th><th>Finish</th><th>EUR / card</th><th>Deck</th></tr></thead><tbody id="collectionRows"></tbody></table></div></section>
-<section id="deck" class="panel" hidden><div class="row spread"><h2>Commander deck</h2><div class="row"><button id="exportDeck">Export decklist</button><button id="clearDeck">Clear deck</button></div></div><label>Commander <select id="commander"><option value="">Choose from your collection</option></select></label> <button id="browse">Browse collection</button><p id="deckInfo" class="muted"></p><p class="small muted">Single-commander builder. Adds owned cards only, with colour identity, legality and singleton checks (basic lands exempt). Partner/background and other special exceptions are not implemented.</p><div class="tablewrap"><table><thead><tr><th>Card</th><th>Qty</th><th>Remove</th></tr></thead><tbody id="deckRows"></tbody></table></div></section>
+<section id="deck" class="panel" hidden><div class="row spread"><h2>Commander deck</h2><div class="row"><button id="importDeck" class="primary">Import decklist</button><button id="exportDeck">Export decklist</button><button id="clearDeck">Clear deck</button></div></div><label>Commander <select id="commander"><option value="">Choose from your collection</option></select></label> <button id="browse">Browse collection</button><p id="deckInfo" class="muted"></p><div id="tracked"></div><p class="small muted">Single-commander builder. Adds owned cards only, with colour identity, legality and singleton checks (basic lands exempt). Partner/background and other special exceptions are not implemented.</p><div class="tablewrap"><table><thead><tr><th>Card</th><th>Qty</th><th>Remove</th></tr></thead><tbody id="deckRows"></tbody></table></div></section>
+<dialog id="importer" aria-labelledby="importTitle">
+<div class="row spread"><h2 id="importTitle">Import decklist</h2><button id="cancelImport">Cancel</button></div>
+<p class="muted">Paste one card per line or load a text file. Any printing or finish counts. Sideboards and maybeboards are skipped.</p>
+<label for="deckText">Decklist</label>
+<textarea id="deckText" rows="6" spellcheck="false" placeholder="Commander&#10;1 Fire Lord Zuko&#10;&#10;Deck&#10;1 Sol Ring&#10;10 Mountain"></textarea>
+<div class="row"><input type="file" id="deckFile" hidden accept=".txt,.dek,.dec,text/plain"><button id="readList">Load text file</button><button class="primary" id="checkList">Check collection</button></div>
+<p id="parseNote" role="status"></p>
+<div id="review" hidden>
+<label>Commander from this list<select id="pickLeader"></select></label>
+<div id="previewPlan"></div>
+<div id="importActions"><p id="replaceNote" class="muted"></p><button id="buildList" class="primary">Build deck</button></div>
+</div></dialog>
 <dialog id="detail" aria-labelledby="detailTitle"><div class="row spread"><h2 id="detailTitle"></h2><button id="closeDetail">Close</button></div><div id="detailBody"></div></dialog><footer>Virtual cards only. Pack variants and sheet weights from <a href="https://mtgjson.com/" target="_blank" rel="noopener">MTGJSON</a>; images and indicative EUR prices from <a href="https://scryfall.com/" target="_blank" rel="noopener">Scryfall</a>. Weighted sampling approximates factory collation; colour balancing and print runs are not modelled. Prices may be unavailable and are not sale guarantees. Collection stored locally when supported; use backup to keep it safe. Magic: The Gathering is property of Wizards of the Coast. This is an unofficial fan project.</footer></main>
 <script>
 'use strict';
@@ -377,11 +417,198 @@ function collection(){
 function commanderOptions(){let sel=$('commander');sel.replaceChildren(new Option('Choose from your collection',''));let seen=new Set();for(const [k,c] of Object.entries(state.collection).sort((a,b)=>a[1].name.localeCompare(b[1].name))){if(c.eligible&&c.legal==='legal'&&!seen.has(c.oracle)){seen.add(c.oracle);sel.add(new Option(c.name+' · '+(c.identity.join('')||'C'),k))}}if(state.commander&&!Array.from(sel.options).some(o=>o.value===state.commander)){let c=state.collection[state.commander];if(c)sel.add(new Option(c.name,state.commander))}sel.value=state.commander||''}
 function compatible(c,cmd){return c.legal==='legal'&&c.identity.every(x=>cmd.identity.includes(x))&&c.oracle!==cmd.oracle}
 function addDeck(k){let c=state.collection[k],cmd=state.collection[state.commander];if(!cmd){setTab('deck');text($('deckInfo'),'Choose a commander before adding cards.');return}if(!compatible(c,cmd)){setTab('deck');text($('deckInfo'),c.name+' is not eligible for this commander (colour identity, legality, or commander duplicate).');return}let same=Object.entries(state.deck).reduce((n,[x,q])=>n+(state.collection[x]?.oracle===c.oracle?q:0),0);let total=Object.values(state.deck).reduce((a,b)=>a+b,0);if((!c.basic&&same>=1)||(state.deck[k]||0)>=c.qty||total>=99){setTab('deck');text($('deckInfo'),'Cannot add '+c.name+': singleton, owned quantity or deck size limit.');return}state.deck[k]=(state.deck[k]||0)+1;text($('collectionNotice'),c.name+' added to deck.');save();renderAll()}
-function renderDeck(){commanderOptions();let cmd=state.collection[state.commander],total=Object.values(state.deck).reduce((a,b)=>a+b,0);let invalid=Object.keys(state.deck).filter(k=>!cmd||!state.collection[k]||!compatible(state.collection[k],cmd));text($('deckInfo'),(cmd?total+1:total)+' / 100 cards · '+(cmd?'Commander: '+cmd.name:'No commander selected')+(invalid.length?' · '+invalid.length+' incompatible entries':'')+(cmd&&total===99&&!invalid.length?' · Basic deck checks passed':''));let b=$('deckRows');b.replaceChildren();if(cmd){let r=node('tr');cell(r,cmd.name+' (Commander)');cell(r,1);cell(r,'—');b.append(r)}for(const [k,q] of Object.entries(state.deck)){const c=state.collection[k];if(!c)continue;let r=node('tr');cell(r,c.name+(invalid.includes(k)?' ⚠':''));cell(r,q);cell(r,button('−',()=>{if(--state.deck[k]<=0)delete state.deck[k];save();renderDeck()}));b.append(r)}}
+
+const normName=name=>name.normalize('NFKD').replace(/\p{M}/gu,'').replace(/[’‘ʼ]/g,"'").replace(/\s*\/\/\s*/g,' // ').replace(/\s+/g,' ').trim().toLowerCase();
+function parseList(raw){
+ const entries=new Map(),ignored=[];
+ let skip=false,leader='',nextLeader=false;
+ for(let line of raw.split(/\r\n?|\n/)){
+  line=line.trim();
+  if(!line)continue;
+  const header=line.replace(/^(?:\/\/|#)\s*/,'').replace(/[:\s]+$/,'').replace(/\s*[\[(]\d+[\])]$/,'').trim();
+  if(/^(sideboard|maybeboard|considering|tokens?|companion|extras?|acquireboard)$/i.test(header)){skip=true;nextLeader=false;continue}
+  if(/^(commander[s]?|deck|main(?:board| deck)?|creatures?|lands?|artifacts?|enchantments?|sorceries|instants?|planeswalkers?|spells?|battles?)$/i.test(header)){
+   skip=false;nextLeader=/^commander/i.test(header);continue
+  }
+  if(skip||/^(\/\/|#|SB:|Name:|Format:|About$)/i.test(line))continue;
+  const marked=/^(?:commander|CMDR):\s*./i.test(line)||/\*CMDR\*|\[commander\]|#commander\b/i.test(line);
+  const cleaned=line.replace(/^(?:commander|CMDR):\s*/i,'').replace(/^[-•]\s+/,'');
+  const match=cleaned.match(/^(?:(\d+)\s*[xX]?\s+|[xX](\d+)\s+)?(.+)$/);
+  if(!match){ignored.push(line);continue}
+  const count=Number(match[1]||match[2]||1);
+  const name=match[3].replace(/^\[[^\]]+\]\s*/,'').replace(/\s+(?:\*CMDR\*|\*[FE]\*|#.*|\[.*|\(foil\)|\(etched\)|\(commander\)).*$/i,'').replace(/\s+\([a-z0-9]{2,8}\)(?:\s+[\w★†-]+)?$/i,'').trim();
+  if(!name||!count||count>999||/^\d+$/.test(name)||/[\t;]/.test(name)){ignored.push(line);continue}
+  const id=normName(name);
+  if(marked||nextLeader||/\(commander\)$/i.test(line)){
+   if(leader&&leader!==id)throw Error('Only one commander is supported. Choose one commander in your list.');
+   leader=id;nextLeader=false;
+  }
+  if(!entries.has(id))entries.set(id,{name,count:0});
+  entries.get(id).count+=count;
+ }
+ if(!entries.size)throw Error('Enter a card name or a quantity followed by a card name.');
+ return {entries:[...entries.values()],leader,ignored};
+}
+function inventory(){
+ const index=new Map();
+ for(const [k,c] of Object.entries(state.collection)){
+  const name=normName(c.name);
+  for(const id of new Set([name,name.split(' // ')[0]])){
+   if(!index.has(id))index.set(id,[]);
+   index.get(id).push([k,c]);
+  }
+ }
+ return index;
+}
+function planDeck(target,keep=false){
+ const index=inventory(),deck=keep?{...state.deck}:{};
+ let commander=keep?state.commander:'',size=Object.values(deck).reduce((a,b)=>a+b,0);
+ const used=new Set(Object.keys(deck).map(k=>state.collection[k].oracle));
+ const rows=[],reserved=new Map();
+ const sorted=[...target.entries].sort((a,b)=>Number(normName(b.name)===target.leader)-Number(normName(a.name)===target.leader));
+ for(const {name,count} of sorted){
+  const id=normName(name),cards=index.get(id)||[],lead=target.leader===id;
+  let left=count,held=0,added=0,reason='';
+  const pool=[];
+  for(const [k,c] of cards){
+   const available=Math.min(left-held,c.qty-(reserved.get(k)||0));
+   if(available>0){reserved.set(k,(reserved.get(k)||0)+available);held+=available;pool.push([k,c,available])}
+  }
+  if(lead&&held){
+   const chosen=cards.find(([k,c])=>c.eligible&&c.legal==='legal'&&(!commander||commander===k)&&!used.has(c.oracle));
+   if(chosen&&(!keep||commander||Object.keys(deck).every(k=>compatible(state.collection[k],chosen[1])))){commander=chosen[0];added++}
+   else if(chosen)reason='Review list to resolve colour conflicts';
+   else reason=commander?'Different commander selected':'Commander unavailable or ineligible';
+  }
+  const cmd=state.collection[commander];
+  if(!lead){
+   for(const [k,c,n] of pool){
+    const inDeck=Math.min(n,deck[k]||0);
+    added+=inDeck;
+    if(inDeck===n)continue;
+    if(c.legal!=='legal'){reason='Legality unverified or restricted';continue}
+    if(cmd&&cmd.oracle===c.oracle){reason='Commander duplicate';continue}
+    if(cmd&&!compatible(c,cmd)){reason='Colour identity';continue}
+    if(!c.basic&&used.has(c.oracle)){reason='Singleton limit';continue}
+    const take=Math.min(n-inDeck,c.basic?n:1,Math.max(0,99-size));
+    if(take){deck[k]=(deck[k]||0)+take;size+=take;used.add(c.oracle);added+=take}
+    if(take<n-inDeck)reason=size>=99?'Deck full':'Singleton limit';
+   }
+  }
+  rows.push({name,count,lead,missing:count-held,blocked:held-added,added,reason:reason||'Singleton limit'});
+ }
+ const sum=field=>rows.reduce((n,r)=>n+r[field],0);
+ return {rows,commander,deck,total:sum('count'),added:sum('added'),missing:sum('missing'),blocked:sum('blocked')};
+}
+let draft=null;
+function missingFile(plan){
+ const lines=plan.rows.filter(r=>r.missing).map(r=>r.missing+' '+r.name);
+ download('missing-cards.txt',lines.join('\n'));
+}
+function showPlan(host,target,preview){
+ const plan=planDeck(target,!preview);
+ const {rows,total,added,missing,blocked,commander}=plan;
+ const existing=preview?0:Object.values(state.deck).reduce((s,n)=>s+n,0)+(state.commander?1:0);
+ const extra=preview?0:Object.values(plan.deck).reduce((s,n)=>s+n,0)+(commander?1:0)-existing;
+ const box=node('div',undefined,'plan');
+ box.append(node('h3',preview?'Import preview':'Imported decklist'));
+ const track=node('div',undefined,'track'),legend=node('div',undefined,'legend');
+ for(const [label,num,color] of [[preview?'Ready':'In deck',added-extra,'#84dfbe'],['Available',extra,'#8dcfff'],['Missing',missing,'#ffb299'],['Excluded',blocked,'#f2ca87']]){
+  if(!num&&label!=='Missing'&&label!=='Ready'&&label!=='In deck')continue;
+  const seg=node('div'),caption=node('span',num+' '+label.toLowerCase());
+  seg.style.width=(100*num/total)+'%';seg.style.background=color;caption.style.color=color;
+  track.append(seg);legend.append(caption);
+ }
+ box.append(track,legend,node('p',(added-extra)+' of '+total+' requested cards '+(preview?'can be added.':'in your deck.'),'muted'));
+ if(!commander)box.append(node('p','No owned commander selected. Colour identity is unchecked. One slot is reserved for the commander.','warning'));
+ if(missing)box.append(node('p','Missing counts include names that didn’t match your collection. Check the spelling before buying.','muted'));
+ function section(field,title,open){
+  const subset=rows.filter(r=>r[field]);
+  if(!subset.length)return;
+  const group=node('details');group.open=open;
+  group.append(node('summary',title+' ('+subset.length+')'));
+  for(const r of subset){
+   const line=node('div',undefined,'line');
+   line.append(node('span',r.name+(r.lead?' · Commander':'')+(field==='blocked'?' · '+r.reason:'')),node('b',field==='missing'?'Need '+r.missing:'×'+r[field]));
+   group.append(line);
+  }
+  box.append(group);
+ }
+ if(!preview)box.append(button('Review original list',()=>{
+  $('importDeck').click();
+  $('deckText').value=target.entries.map(r=>r.count+' '+r.name+(normName(r.name)===target.leader?' *CMDR*':'')).join('\n');
+  $('checkList').click();
+  $('pickLeader').value=target.leader||'';
+  refreshReview();
+ }));
+ if(preview){
+  const actions=$('importActions');
+  box.append(actions);
+ }
+ if(missing)box.append(button('Export missing cards',()=>missingFile(plan)));
+ if(extra)box.append(button('Add '+extra+' available',()=>{state.deck=plan.deck;state.commander=commander;save();renderDeck()}));
+ section('missing','Missing from collection',true);
+ section('blocked','Owned but excluded',true);
+ if(preview)section('added','Ready to add',false);
+ host.replaceChildren(box);
+ return plan;
+}
+function refreshReview(){
+ draft.leader=$('pickLeader').value;
+ const plan=showPlan($('previewPlan'),draft,true);
+ const replacing=!!state.commander||Object.keys(state.deck).length>0||!!state.target;
+ text($('replaceNote'),replacing?'Building replaces the current deck and its list. Your collection stays unchanged.':'Only owned cards will be added. The missing list stays in Deck.');
+ text($('buildList'),replacing?'Replace current deck':plan.added?'Build deck':'Track missing list');
+}
+function invalidateDraft(){draft=null;$('review').hidden=true;text($('parseNote'),'')}
+$('importDeck').onclick=()=>{invalidateDraft();$('importer').showModal();$('importer').scrollTop=0};
+$('cancelImport').onclick=()=>$('importer').close();
+$('deckText').oninput=invalidateDraft;
+$('readList').onclick=()=>$('deckFile').click();
+$('deckFile').onchange=async e=>{
+ const file=e.target.files[0];if(!file)return;
+ invalidateDraft();
+ try{
+  if(file.size>250000)throw Error('Choose a smaller decklist file.');
+  $('deckText').value=await file.text();
+  $('checkList').click();
+ }catch(err){text($('parseNote'),err.message)}
+ e.target.value='';
+};
+$('checkList').onclick=()=>{
+ invalidateDraft();
+ try{
+  const parsed=parseList($('deckText').value),index=inventory();
+  if(parsed.entries.length>500)throw Error('Please import one deck at a time.');
+  const pick=$('pickLeader');
+  pick.replaceChildren(new Option('No commander selected',''));
+  const eligible=[];
+  for(const item of parsed.entries){
+   const id=normName(item.name),matches=index.get(id)||[];
+   if(matches.some(([,c])=>c.eligible&&c.legal==='legal'))eligible.push(id);
+   pick.add(new Option(item.name+(matches.length?'':' · not owned'),id));
+  }
+  pick.value=parsed.leader||(eligible.length===1?eligible[0]:'');
+  draft={entries:parsed.entries,leader:pick.value};
+  text($('parseNote'),parsed.ignored.length?'Skipped lines · '+parsed.ignored.join(', '):!parsed.leader&&pick.value?'One eligible commander found. Check the selection below.':'');
+  $('review').hidden=false;refreshReview();
+  $('review').scrollIntoView({block:'start'});
+ }catch(err){text($('parseNote'),err.message)}
+};
+$('pickLeader').onchange=refreshReview;
+$('buildList').onclick=()=>{
+ if(!draft)return;
+ const plan=planDeck(draft);
+ if((state.commander||Object.keys(state.deck).length||state.target)&&!confirm('Replace your current deck and tracked list with '+plan.added+' cards from this import?'))return;
+ state.target=draft;state.deck=plan.deck;state.commander=plan.commander;
+ save();$('importer').close();renderDeck();
+};
+
+function renderDeck(){commanderOptions();$('tracked').replaceChildren();if(state.target)showPlan($('tracked'),state.target,false);let cmd=state.collection[state.commander],total=Object.values(state.deck).reduce((a,b)=>a+b,0);let invalid=Object.keys(state.deck).filter(k=>!state.collection[k]||(cmd&&!compatible(state.collection[k],cmd)));text($('deckInfo'),(cmd?total+1:total)+' / 100 cards · '+(cmd?'Commander: '+cmd.name:'No commander selected')+(invalid.length?' · '+invalid.length+' incompatible entries':'')+(cmd&&total===99&&!invalid.length?' · Basic deck checks passed':''));let b=$('deckRows');b.replaceChildren();if(cmd){let r=node('tr');cell(r,cmd.name+' (Commander)');cell(r,1);cell(r,'—');b.append(r)}for(const [k,q] of Object.entries(state.deck)){const c=state.collection[k];if(!c)continue;let r=node('tr');cell(r,c.name+(invalid.includes(k)?' ⚠':''));cell(r,q);cell(r,button('−',()=>{if(--state.deck[k]<=0)delete state.deck[k];save();renderDeck()}));b.append(r)}}
 function download(name,data,type='text/plain'){const a=node('a');let u=URL.createObjectURL(new Blob([data],{type}));a.href=u;a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(u),1000)}
 function exportList(deckOnly){let map=new Map();const entries=deckOnly?Object.entries(state.deck):Object.entries(state.collection).map(([k,c])=>[k,c.qty]);for(const [k,n] of entries){const c=state.collection[k];if(c)map.set(c.name,(map.get(c.name)||0)+n)}let list=[...map].sort((a,b)=>a[0].localeCompare(b[0])).map(([name,n])=>n+' '+name).join('\n');if(deckOnly&&state.commander)list='// Commander\n1 '+state.collection[state.commander].name+'\n\n// Mainboard\n'+list;download(deckOnly?'commander-deck.txt':'mtg-collection.txt',list)}
 function renderAll(){updateStats();if(tab==='packs')showPack();if(tab==='collection')collection();if(tab==='deck')renderDeck()}
-$('discover').onclick=async()=>{await discoverSets();listSets()};$('load').onclick=load;$('set').onchange=selectExpansion;$('custom').oninput=()=>{updateLinks();controls()};$('custom').onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();void load()}};$('product').onchange=chooseProduct;$('open').onclick=()=>openPacks(1);$('wrapper').onclick=()=>openPacks(1);$('wrapper').onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();openPacks(1)}};$('openBatch').onclick=()=>{if($('batch').reportValidity())openPacks(Number($('batch').value))};$('next').onclick=()=>reveal(1);$('all').onclick=()=>reveal(current.length);document.querySelectorAll('[data-tab]').forEach(e=>e.onclick=()=>setTab(e.dataset.tab));for(const id of ['search','rarity','colour','finish','legal'])$(id).oninput=collection;$('closeDetail').onclick=()=>$('detail').close();$('commander').onchange=()=>{state.commander=$('commander').value;save();renderDeck()};$('clearDeck').onclick=()=>{if(confirm('Clear your current deck? Your collection is unaffected.')){state.deck={};state.commander='';save();renderDeck()}};$('exportDeck').onclick=()=>exportList(true);$('exportCollection').onclick=()=>exportList(false);$('backup').onclick=()=>download('mtg-collection-backup.json',JSON.stringify(state,null,2),'application/json');$('restoreBtn').onclick=()=>$('restore').click();$('restore').onchange=async e=>{try{let s=JSON.parse(await e.target.files[0].text());if(!s.collection||!s.deck||!Number.isInteger(s.packs)||!Object.values(s.collection).every(c=>typeof c.name==='string'&&Array.isArray(c.identity)&&Number.isInteger(c.qty)&&c.qty>0))throw Error('Invalid collection backup');if(confirm('Replace your current collection and deck with this backup?')){state=s;save();renderAll()}}catch(err){alert(err.message)}e.target.value=''};
+$('discover').onclick=async()=>{await discoverSets();listSets()};$('load').onclick=load;$('set').onchange=selectExpansion;$('custom').oninput=()=>{updateLinks();controls()};$('custom').onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();void load()}};$('product').onchange=chooseProduct;$('open').onclick=()=>openPacks(1);$('wrapper').onclick=()=>openPacks(1);$('wrapper').onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();openPacks(1)}};$('openBatch').onclick=()=>{if($('batch').reportValidity())openPacks(Number($('batch').value))};$('next').onclick=()=>reveal(1);$('all').onclick=()=>reveal(current.length);document.querySelectorAll('[data-tab]').forEach(e=>e.onclick=()=>setTab(e.dataset.tab));for(const id of ['search','rarity','colour','finish','legal'])$(id).oninput=collection;$('closeDetail').onclick=()=>$('detail').close();$('commander').onchange=()=>{state.commander=$('commander').value;save();renderDeck()};$('clearDeck').onclick=()=>{if(confirm('Clear your current deck and tracked list? Your collection is unaffected.')){state.deck={};state.commander='';delete state.target;save();renderDeck()}};$('exportDeck').onclick=()=>exportList(true);$('exportCollection').onclick=()=>exportList(false);$('backup').onclick=()=>download('mtg-collection-backup.json',JSON.stringify(state,null,2),'application/json');$('restoreBtn').onclick=()=>$('restore').click();$('restore').onchange=async e=>{try{let s=JSON.parse(await e.target.files[0].text());if(!s.collection||!s.deck||!Number.isInteger(s.packs)||!Object.values(s.collection).every(c=>typeof c.name==='string'&&Array.isArray(c.identity)&&Number.isInteger(c.qty)&&c.qty>0))throw Error('Invalid collection backup');if(confirm('Replace your current collection and deck with this backup?')){if(s.target&&(!Array.isArray(s.target.entries)||!s.target.entries.length||s.target.entries.length>500||!s.target.entries.every(item=>typeof item.name==='string'&&Number.isSafeInteger(item.count)&&item.count>0)))throw Error('Invalid tracked list');state=s;save();renderAll()}}catch(err){alert(err.message)}e.target.value=''};
 $('importSet').onchange=async e=>{if(busy||current.length>revealed){alert('Finish the current operation first.');return}try{let last;for(const f of e.target.files)last=register(JSON.parse(await f.text()));if(last){let s=sets.get(code())||last;if(![...$('set').options].some(o=>o.value===s.code)){$('set').value='custom';$('custom').value=s.code}else $('set').value=s.code;updateLinks();setProducts(s);await chooseProduct()}}catch(err){text($('status'),'Import failed: '+err.message)}e.target.value=''};$('importScry').onchange=async e=>{try{for(const f of e.target.files)registerSF(JSON.parse(await f.text()));text($('priceStatus'),'Imported '+sf.size+' Scryfall printings.');renderAll()}catch(err){text($('priceStatus'),'Scryfall import failed: '+err.message)}e.target.value=''};
 updateLinks();setTab('packs');load();
 if("serviceWorker" in navigator && location.protocol==="https:"){navigator.serviceWorker.register("./sw.js").catch(console.warn)}
