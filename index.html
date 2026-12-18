@@ -53,7 +53,8 @@ h3{font-size:14px;color:var(--gold)}
 td button,.remove-card{min-height:44px;font-size:14px}
 .cards{grid-template-columns:repeat(auto-fill,minmax(160px,1fr))}
 .name{font-size:15px}
-#packs{scroll-margin:12px}
+#packs{scroll-margin:12px;overflow-anchor:none}
+#open:disabled:not([hidden]){opacity:.76}
 #stageText,#packSummary{font-size:14px;margin-top:6px}
 #storageError{color:#ffb6b5}
 #storageError:empty{display:none}
@@ -307,16 +308,19 @@ $('browse').onclick=()=>setTab('collection');
 $('reset').onclick=()=>{for(const id of ['search','rarity','colour','finish','legal'])$(id).value='';collection()};
 function controls(){
 const ready=config&&active?.code===code()&&!busy;
+const pending=current.length>revealed;
 $('packLabel').classList.toggle('long',$('packLabel').textContent.length>28);
 $('picked').textContent=$('set').selectedOptions[0].textContent;
 $('wrapper').disabled=!ready||current.length>revealed;
 $('load').hidden=busy||($('set').value!=='custom'&&!!ready);
-$('setup').hidden=current.length>revealed;
-$('support').hidden=tab!=='packs'||$('setup').hidden;
+$('support').hidden=tab!=='packs';
 $('packs').hidden=!current.length;
-$('next').hidden=$('all').hidden=!$('setup').hidden;
-$('again').hidden=$('setup').hidden;
-const pending=current.length>revealed,selected=active?.code===code();$('open').disabled=busy||!config||pending||!selected;$('openBatch').disabled=busy||!config||pending||!selected;$('load').disabled=false;$('set').disabled=false;$('custom').disabled=false;$('product').disabled=busy||!active||pending||!selected;$('next').disabled=!pending;$('all').disabled=!pending}
+$('next').hidden=$('all').hidden=!pending;
+$('again').hidden=pending;
+$('picker').disabled=pending;
+text($('open'),pending?'Cards below ↓':'Open booster');
+text($('hint'),pending?'Finish revealing your pack below':packHint());
+const selected=active?.code===code();$('open').disabled=busy||!config||pending||!selected;$('openBatch').disabled=busy||!config||pending||!selected;$('load').disabled=pending;$('set').disabled=pending;$('custom').disabled=pending;$('product').disabled=busy||!active||pending||!selected;$('next').disabled=!pending;$('all').disabled=!pending}
 function setProducts(s){active=s;const p=$('product');p.replaceChildren();for(const [k,v] of Object.entries(s.booster||{})){if(v.boosters?.length&&v.sheets){const o=node('option',v.name||k.replaceAll('-',' '));o.value=k;p.append(o)}}if(!p.options.length)throw Error('This set has no MTGJSON booster configurations. Choose a different set.');const preferred=['play','draft','set','collector'].find(k=>[...p.options].some(o=>o.value===k));if(preferred)p.value=preferred;text($('packLabel'),s.name);}
 async function chooseProduct(){config=null;controls();if(!active)return;text($('status'),'Loading booster…');const cfg=active.booster[$('product').value];if(!cfg)return;busy=true;controls();try{const required=new Set(Object.values(cfg.sheets).flatMap(s=>Object.keys(s.cards||{})));const missing=()=>[...required].filter(id=>!catalog.has(id));if(missing().length){for(const c of cfg.sourceSetCodes||[]){if(!sets.has(c.toUpperCase()))await getSet(c.toUpperCase())}}if(missing().length)throw Error(missing().length+' sheet cards could not be resolved. Import source sets: '+(cfg.sourceSetCodes||[]).join(', '));config=cfg;if(active.code!==code()){return}text($('status'),'Ready · '+required.size.toLocaleString()+' eligible printings');$('manual').open=false;let type=$('product').value;$('batch').value=type.includes('collector')?(active.code==='CMM'?4:12):24;const sources=new Set([active.code,...[...required].map(id=>catalog.get(id)?.setCode).filter(Boolean)]);loadPrices([...sources]);}catch(e){text($('status'),'Booster unavailable: '+e.message);$('manual').open=true}finally{finishLoading()}}
 function finishLoading(){busy=false;controls();if(queuedLoad){queuedLoad=false;void load()}}
@@ -372,8 +376,8 @@ function detail(c,collectionKey){
  }
  let href=c.link||sf.get(c.scryId)?.scryfall_uri;if(!href&&c.scryId)href='https://scryfall.com/card/'+encodeURIComponent(c.set.toLowerCase())+'/'+encodeURIComponent(c.number);if(href){let a=node('a','View on Scryfall');a.href=href;a.target='_blank';a.rel='noopener';b.append(a)}$('detail').showModal();$('detail').scrollTop=0}
 function showPack(){$('firstCard').hidden=!current.length||revealed>0;text($('packTitle'),current.length?openedName+' · Pack '+state.packs:'Your pulls');$('cards').replaceChildren(...current.slice(0,revealed).reverse().map(cardTile));$('progress').style.width=(current.length?revealed/current.length*100:0)+'%';let seen=current.slice(0,revealed);text($('packSummary'),current.length?revealed+' / '+current.length+' revealed · '+seen.filter(c=>c.rarity==='rare').length+' rare · '+seen.filter(c=>c.rarity==='mythic').length+' mythic · '+seen.filter(c=>c.finish!=='normal').length+' premium finish':'No pack opened.');controls()}
-function openPacks(n){if(!config||busy||active?.code!==code()||current.length>revealed)return;try{n=Math.max(1,Math.min(100,Math.floor(n)||1));let packs=Array.from({length:n},makePack);for(let p of packs.slice(0,-1))p.forEach(add);current=packs.at(-1);revealed=0;openedName=active.name;state.packs+=n;current.forEach(add);save();setTab('packs');$('next').focus();text($('stageText'),n===1?'Saved to your collection.':n+' packs added to collection. Reveal the final booster below.');renderAll()}catch(e){text($('status'),'Could not open pack: '+e.message)}}
-function reveal(n){revealed=Math.min(current.length,revealed+n);showPack();if(revealed===current.length){text($('stageText'),'Pack complete. All cards saved.');$('packs').scrollIntoView();$('again').focus({preventScroll:true})}}
+function openPacks(n){if(!config||busy||active?.code!==code()||current.length>revealed)return;try{n=Math.max(1,Math.min(100,Math.floor(n)||1));let packs=Array.from({length:n},makePack);for(let p of packs.slice(0,-1))p.forEach(add);current=packs.at(-1);revealed=0;openedName=active.name;state.packs+=n;current.forEach(add);save();text($('stageText'),n===1?'Saved to your collection.':n+' packs added to collection. Reveal the final booster below.');renderAll();$('next').focus({preventScroll:true})}catch(e){text($('status'),'Could not open pack: '+e.message)}}
+function reveal(n){revealed=Math.min(current.length,revealed+n);showPack();if(revealed===current.length){text($('stageText'),'Pack complete. All cards saved.');$('again').focus({preventScroll:true})}}
 function setTab(t){tab=t;$('studio').hidden=t!=='packs';$('support').hidden=t!=='packs'||$('setup').hidden;
 for(const el of document.querySelectorAll('[data-tab]'))el.setAttribute('aria-pressed',el.dataset.tab===t);
 window.scrollTo(0,0);for(const e of document.querySelectorAll('[data-tab]'))e.classList.toggle('active',e.dataset.tab===t);for(const id of ['collection','deck'])$(id).hidden=id!==t;renderAll()}
@@ -649,11 +653,12 @@ $('discover').onclick=async()=>{await discoverSets();listSets()};$('load').oncli
 $('importSet').onchange=async e=>{if(busy||current.length>revealed){alert('Finish the current operation first.');return}try{let last;for(const f of e.target.files)last=register(JSON.parse(await f.text()));if(last){let s=sets.get(code())||last;if(![...$('set').options].some(o=>o.value===s.code)){$('set').value='custom';$('custom').value=s.code}else $('set').value=s.code;updateLinks();setProducts(s);await chooseProduct()}}catch(err){text($('status'),'Import failed: '+err.message)}e.target.value=''};$('importScry').onchange=async e=>{try{for(const f of e.target.files)registerSF(JSON.parse(await f.text()));text($('priceStatus'),'Imported '+sf.size+' Scryfall printings.');renderAll()}catch(err){text($('priceStatus'),'Scryfall import failed: '+err.message)}e.target.value=''};
 
 let opening=false;
+function packHint(){return matchMedia('(prefers-reduced-motion: reduce)').matches?'Tap to open':'Drag to tilt · Swipe the top or tap to open'}
 function installPack(){
  const pack=$('wrapper'),rotor=$('rotor'),foil=$('foil'),strip=$('tearStrip'),depth=$('depth'),fan=$('fan'),burst=$('burst');
  const reduced=matchMedia('(prefers-reduced-motion: reduce)');
  const clamp=x=>Math.max(0,Math.min(1,x)),ease=x=>1-(1-clamp(x))**3;
- const hint='Drag to tilt · Swipe the top or tap to open';
+ const hint=packHint();
  let drag=null,ignoreClick=false,prepared=false;
  const steps=30,edge=Array.from({length:steps+1},(_,i)=>8.5+Math.sin(i*37)*.7+Math.sin(i*11)*.4);
  function prepare(){
@@ -740,7 +745,7 @@ function installPack(){
   drag={id:e.pointerId,x:e.clientX,y:e.clientY,seam:e.clientY-r.top<Math.max(44,r.height*.21),amount:0,dir:1};
  };
  pack.onpointermove=move;
- pack.onpointerleave=()=>{if(!drag&&!opening)reset()};
+ pack.onpointerleave=()=>{if(!drag&&!opening&&!pack.disabled)reset()};
  pack.onpointercancel=pack.onlostpointercapture=e=>{if(drag&&drag.id===e.pointerId&&!opening){ignoreClick=true;reset()}};
  pack.onpointerup=e=>{
   if(!drag||drag.id!==e.pointerId)return;
@@ -751,14 +756,14 @@ function installPack(){
  pack.onclick=e=>{if(!ignoreClick||e.detail===0)start(1)};
  $('open').onclick=()=>start(1);
  $('openBatch').onclick=()=>{if($('batch').reportValidity())start(Number($('batch').value))};
- $('firstCard').onclick=()=>reveal(1);
+ $('firstCard').onclick=()=>{reveal(1);if(revealed<current.length)$('next').focus({preventScroll:true})};
  function start(n,from=0,dir=1){
   if(opening||busy||pack.disabled||tab!=='packs')return;
   if(reduced.matches){openPacks(n);return}
   opening=true;drag=null;rotor.classList.add('direct');
   $('setup').inert=true;
   text($('hint'),'Opening…');
-  if($('rig').getBoundingClientRect().top<0)$('rig').scrollIntoView({block:'center'});
+
   const startTime=performance.now(),duration=520*(1-from);
   function finish(ok){
    opening=false;$('setup').inert=false;reset();
