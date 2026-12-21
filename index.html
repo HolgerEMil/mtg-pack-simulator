@@ -223,6 +223,13 @@ h1{font-size:23px}
 #artSwap svg{width:21px;height:21px}
 #artSwap:hover{background:#173d3f}
 @media(max-width:740px){#foil .edition{font-size:.77em}#packLabel.long{font-size:.74em}}
+#collection #clearCollection,#confirmClear{font-size:14px;min-height:44px;padding:8px 12px}
+#clearCollection{background:transparent}
+#protectLabel{display:flex;align-items:center;gap:10px;cursor:pointer}
+#protectDeck{width:20px;height:20px;min-height:20px;flex-shrink:0;accent-color:var(--gold)}
+#clearImpact,#clearError{color:#ffb6b5}
+#clearPrompt{overflow:auto;max-height:90dvh}
+@media(max-width:740px){#collection #filesBtn,#collection #clearCollection{flex:1;padding:6px}}
 </style></head><body><main>
 <header><h1><span aria-hidden="true">✦</span> Commander Pack Studio</h1>
 <nav class="tabs" aria-label="Studio"><button data-tab="packs">Boosters</button><button data-tab="collection">Collection</button><button data-tab="deck">Deck</button></nav></header>
@@ -249,7 +256,7 @@ h1{font-size:23px}
 <input type="search" id="query" placeholder="Search by name or set code" aria-label="Search expansions" autofocus>
 <div id="choices"></div><div class="row"><button id="discover">Load more sets</button><button id="other">Enter set code</button></div><small id="discoverStatus" role="status"></small></dialog>
 <section id="collection" class="panel" hidden>
-<div class="row spread"><h2>Collection</h2><button id="filesBtn" aria-controls="files" aria-expanded="false">Backup &amp; export</button></div>
+<div class="row spread"><h2>Collection</h2><div class="row"><button id="filesBtn" aria-controls="files" aria-expanded="false">Backup &amp; export</button><button id="clearCollection" class="remove-card">Clear collection</button></div></div>
 <div class="row" id="files" hidden><button id="backup">Save backup</button><button id="restoreBtn">Restore backup</button><input id="restore" type="file" accept=".json" hidden><button id="exportCollection">Export list</button></div>
 <div class="row"><input id="search" type="search" aria-label="Search collection" class="search" placeholder="Search name or type"><button id="filtersBtn" aria-controls="filters" aria-expanded="false">Filters</button></div>
 <div class="row" id="filters" hidden><select id="rarity" aria-label="Filter by rarity"><option value="">All rarities</option><option>common</option><option>uncommon</option><option>rare</option><option>mythic</option></select><select id="colour" aria-label="Filter by colour"><option value="">Any colour identity</option><option value="W">White</option><option value="U">Blue</option><option value="B">Black</option><option value="R">Red</option><option value="G">Green</option><option value="C">Colourless</option></select><select id="finish" aria-label="Filter by finish"><option value="">All finishes</option><option value="foil">Foil</option><option value="etched">Etched</option><option value="normal">Nonfoil</option></select><select id="legal" aria-label="Filter by legal"><option value="">Any legality</option><option value="legal">Commander legal only</option></select><button id="reset">Reset filters</button></div>
@@ -271,6 +278,16 @@ h1{font-size:23px}
 <div id="previewPlan"></div>
 <div id="importActions"><p id="replaceNote" class="muted"></p><button id="buildList" class="primary">Build deck</button></div>
 </div></dialog>
+<dialog id="clearPrompt" aria-labelledby="clearHeading" aria-describedby="clearSummary">
+<h2 id="clearHeading">Clear collection?</h2>
+<p id="clearSummary"></p>
+<label id="protectLabel"><input type="checkbox" id="protectDeck"> Keep the copies used by my deck and commander</label>
+<p id="clearImpact" role="status"></p>
+<p class="muted">Your pack count and imported list will stay. You can restore removed cards from a backup.</p>
+<button id="backupBeforeClear">Save backup</button>
+<p id="clearError" role="alert"></p>
+<div class="row spread"><button id="cancelClear" autofocus>Cancel</button><button class="remove-card" id="confirmClear">Remove cards</button></div>
+</dialog>
 <dialog id="detail" aria-labelledby="detailTitle"><div class="row spread"><h2 id="detailTitle"></h2><button id="closeDetail">Close</button></div><div id="detailBody"></div></dialog><footer>Virtual cards only. Pack variants and sheet weights from <a href="https://mtgjson.com/" target="_blank" rel="noopener">MTGJSON</a>; images and indicative EUR prices from <a href="https://scryfall.com/" target="_blank" rel="noopener">Scryfall</a>. Weighted sampling approximates factory collation; colour balancing and print runs are not modelled. Prices may be unavailable and are not sale guarantees. Collection stored locally when supported; use backup to keep it safe. Magic: The Gathering is property of Wizards of the Coast. This is an unofficial fan project.</footer></main>
 <script>
 'use strict';
@@ -545,7 +562,49 @@ function artTile(k,c){
  if(c.qty>1)meta.prepend(node('span','×'+c.qty,'qty'));
  return tile;
 }
+function clearPlan(){
+ const kept={};
+ let total=0,reserved=0;
+ for(const [k,c] of Object.entries(state.collection)){
+  const used=Math.min(c.qty,(state.deck[k]||0)+(state.commander===k?1:0));
+  total+=c.qty;
+  if(used){kept[k]={...c,qty:used};reserved+=used}
+ }
+ const protect=reserved>0&&$('protectDeck').checked;
+ const count=total-(protect?reserved:0);
+ text($('clearSummary'),'Your collection contains '+total+' cards, including any hidden by filters.');
+ $('protectLabel').hidden=!reserved;
+ text($('clearImpact'),!count?'All cards are in your deck.':protect?'Your deck will keep '+reserved+' cards.':reserved?'This also empties the active deck and removes the commander.':'All copies will be removed.');
+ text($('confirmClear'),'Remove '+count+(count===1?' card':' cards'));
+ $('confirmClear').disabled=!count;
+ return {protect,count,kept};
+}
+$('clearCollection').onclick=()=>{
+ $('protectDeck').checked=false;
+ text($('clearError'),'');
+ clearPlan();
+ $('clearPrompt').showModal();
+};
+$('protectDeck').onchange=clearPlan;
+$('backupBeforeClear').onclick=()=>$('backup').click();
+$('cancelClear').onclick=()=>$('clearPrompt').close();
+$('confirmClear').onclick=()=>{
+ const {protect,count,kept}=clearPlan();
+ if(!count)return;
+ const next={...state,collection:protect?kept:{},deck:protect?state.deck:{},commander:protect?state.commander:''};
+ try{localStorage.setItem(storage,JSON.stringify(next))}
+ catch{ text($('clearError'),'Could not save changes. Your collection is unchanged.');return }
+ state=next;
+ current=[];revealed=0;openedName='';
+ $('clearPrompt').close();
+ showPack();
+ renderDeck();
+ updateStats();
+ $('reset').onclick();
+ text($('collectionNotice'),'Removed '+count+(count===1?' card.':' cards.')+(protect?' Deck preserved.':''));
+};
 function collection(){
+ $('clearCollection').disabled=!Object.keys(state.collection).length;
  const all=Object.entries(state.collection).filter(([,c])=>matching(c)).sort((a,b)=>a[1].name.localeCompare(b[1].name));
  const count=['rarity','colour','finish','legal'].filter(id=>$(id).value).length;
  text($('filtersBtn'),count?'Filters ('+count+')':'Filters');
